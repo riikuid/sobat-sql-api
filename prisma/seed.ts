@@ -34,6 +34,14 @@ export const IDS = {
   miniProjectDraft: '88888888-8888-8888-8888-888888888888',
   capstoneDraft: '99999999-9999-9999-9999-999999999999',
   rubricCriterionDraft: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  capstoneRubricCriterionDraftCorrectness:
+    'c0c0c0c0-c0c0-c0c0-c0c0-c0c0c0c0c0c0',
+  capstoneRubricCriterionDraftBusinessFraming:
+    'c1c1c1c1-c1c1-c1c1-c1c1-c1c1c1c1c1c1',
+  capstoneRubricCriterionDraftInterpretation:
+    'c2c2c2c2-c2c2-c2c2-c2c2-c2c2c2c2c2c2',
+  capstoneRubricCriterionDraftCommunication:
+    'c3c3c3c3-c3c3-c3c3-c3c3-c3c3c3c3c3c3',
   publishedRevision: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   roadmapLevelRevision: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
   roadmapLevelRevisionL2: '24242424-2424-2424-2424-242424242424',
@@ -53,6 +61,14 @@ export const IDS = {
   miniProjectRevision: '13131313-1313-1313-1313-131313131313',
   capstoneRevision: '14141414-1414-1414-1414-141414141414',
   rubricCriterionRevision: '15151515-1515-1515-1515-151515151515',
+  capstoneRubricCriterionRevisionCorrectness:
+    'd0d0d0d0-d0d0-d0d0-d0d0-d0d0d0d0d0d0',
+  capstoneRubricCriterionRevisionBusinessFraming:
+    'd1d1d1d1-d1d1-d1d1-d1d1-d1d1d1d1d1d1',
+  capstoneRubricCriterionRevisionInterpretation:
+    'd2d2d2d2-d2d2-d2d2-d2d2-d2d2d2d2d2d2',
+  capstoneRubricCriterionRevisionCommunication:
+    'd3d3d3d3-d3d3-d3d3-d3d3-d3d3d3d3d3d3',
 } as const;
 
 const LEGACY_IDS = {
@@ -181,6 +197,105 @@ const ROADMAP_LEVEL_SCAFFOLD = [
     description:
       'Deliver analyst-style case studies and a final capstone-ready portfolio narrative.',
     sortOrder: 8,
+  },
+] as const;
+
+const CAPSTONE_BLUEPRINT = {
+  draftId: IDS.capstoneDraft,
+  revisionId: IDS.capstoneRevision,
+  levelDraftId: IDS.roadmapLevelDraftL8,
+  levelRevisionId: IDS.roadmapLevelRevisionL8,
+  datasetDraftId: IDS.sandboxDatasetDraftDataJobMarket,
+  datasetRevisionId: IDS.sandboxDatasetRevisionDataJobMarket,
+  slug: 'analyst-portfolio-capstone',
+  title: 'Analyst Portfolio Capstone',
+  brief:
+    'Deliver an end-to-end analyst case study with KPI framing, SQL evidence, interpretation, and stakeholder-ready communication.',
+  completionThreshold: 80,
+} as const;
+
+const MINI_PROJECT_RUBRIC_BLUEPRINT = [
+  {
+    draftId: IDS.rubricCriterionDraft,
+    revisionId: IDS.rubricCriterionRevision,
+    miniProjectDraftId: IDS.miniProjectDraft,
+    miniProjectRevisionId: IDS.miniProjectRevision,
+    capstoneDraftId: null,
+    capstoneRevisionId: null,
+    slug: 'correctness',
+    label: 'Correctness',
+    description: 'Returned result set answers the stated question accurately.',
+    weight: 1,
+    minScore: 0,
+    maxScore: 100,
+    sortOrder: 1,
+  },
+] as const;
+
+const CAPSTONE_RUBRIC_BLUEPRINT = [
+  {
+    draftId: IDS.capstoneRubricCriterionDraftCorrectness,
+    revisionId: IDS.capstoneRubricCriterionRevisionCorrectness,
+    miniProjectDraftId: null,
+    miniProjectRevisionId: null,
+    capstoneDraftId: IDS.capstoneDraft,
+    capstoneRevisionId: IDS.capstoneRevision,
+    slug: 'correctness',
+    label: 'Correctness',
+    description:
+      'SQL logic, joins, filters, and result outputs answer the capstone question accurately and reproducibly.',
+    weight: 1,
+    minScore: 0,
+    maxScore: 100,
+    sortOrder: 1,
+  },
+  {
+    draftId: IDS.capstoneRubricCriterionDraftBusinessFraming,
+    revisionId: IDS.capstoneRubricCriterionRevisionBusinessFraming,
+    miniProjectDraftId: null,
+    miniProjectRevisionId: null,
+    capstoneDraftId: IDS.capstoneDraft,
+    capstoneRevisionId: IDS.capstoneRevision,
+    slug: 'business-framing',
+    label: 'Business Framing',
+    description:
+      'Problem framing, KPI definitions, and analytical scope stay tied to a credible stakeholder decision context.',
+    weight: 1,
+    minScore: 0,
+    maxScore: 100,
+    sortOrder: 2,
+  },
+  {
+    draftId: IDS.capstoneRubricCriterionDraftInterpretation,
+    revisionId: IDS.capstoneRubricCriterionRevisionInterpretation,
+    miniProjectDraftId: null,
+    miniProjectRevisionId: null,
+    capstoneDraftId: IDS.capstoneDraft,
+    capstoneRevisionId: IDS.capstoneRevision,
+    slug: 'interpretation',
+    label: 'Interpretation',
+    description:
+      'Findings explain what the SQL output means, including assumptions, risks, and reasonable next steps.',
+    weight: 1,
+    minScore: 0,
+    maxScore: 100,
+    sortOrder: 3,
+  },
+  {
+    draftId: IDS.capstoneRubricCriterionDraftCommunication,
+    revisionId: IDS.capstoneRubricCriterionRevisionCommunication,
+    miniProjectDraftId: null,
+    miniProjectRevisionId: null,
+    capstoneDraftId: IDS.capstoneDraft,
+    capstoneRevisionId: IDS.capstoneRevision,
+    slug: 'communication',
+    label: 'Communication',
+    description:
+      'The final artifact packages SQL evidence, narrative structure, and recommendations in a stakeholder-ready format.',
+    weight: 1,
+    minScore: 0,
+    maxScore: 100,
+    sortOrder: 4,
   },
 ] as const;
 
@@ -516,6 +631,294 @@ const LEVEL_CURRICULUM_SLICE = [
       passThreshold: 80,
     },
   },
+  {
+    levelDraftId: IDS.roadmapLevelDraftL5,
+    levelRevisionId: IDS.roadmapLevelRevisionL5,
+    lessons: [
+      {
+        draftId: '86868686-8686-8686-8686-868686868686',
+        revisionId: '8a8a8a8a-8a8a-8a8a-8a8a-8a8a8a8a8a8a',
+        slug: 'subquery-benchmarks-for-segments',
+        title: 'Subquery Benchmarks for Segments',
+        learningObjectives:
+          'Use nested queries to compare each segment against a global benchmark.',
+        contentMarkdown:
+          'Build subqueries that calculate baseline metrics, then filter to segments that materially outperform or underperform.',
+        sortOrder: 1,
+      },
+      {
+        draftId: '87878787-8787-8787-8787-878787878787',
+        revisionId: '8b8b8b8b-8b8b-8b8b-8b8b-8b8b8b8b8b8b',
+        slug: 'correlated-subqueries-for-context',
+        title: 'Correlated Subqueries for Context',
+        learningObjectives:
+          'Apply correlated subqueries when row-level checks depend on related groups.',
+        contentMarkdown:
+          'Use correlated patterns carefully for analyst checks where each row needs comparison against a scoped peer set.',
+        sortOrder: 2,
+      },
+      {
+        draftId: '89898989-8989-8989-8989-898989898989',
+        revisionId: '8c8c8c8c-8c8c-8c8c-8c8c-8c8c8c8c8c8c',
+        slug: 'cte-pipelines-for-analysis-steps',
+        title: 'CTE Pipelines for Analysis Steps',
+        learningObjectives:
+          'Break multi-step analysis into readable CTE blocks for review and reuse.',
+        contentMarkdown:
+          'Chain CTEs to stage transformations, support QA checks, and keep analyst reasoning explicit for handoff.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: '8d8d8d8d-8d8d-8d8d-8d8d-8d8d8d8d8d8d',
+      revisionId: '8e8e8e8e-8e8e-8e8e-8e8e-8e8e8e8e8e8e',
+      datasetDraftId: IDS.sandboxDatasetDraft,
+      datasetRevisionId: IDS.sandboxDatasetRevision,
+      slug: 'l5-level-exam-paid-customer-benchmark-cte',
+      prompt:
+        'Use a CTE and nested benchmark query to return customers whose paid-order count is above the average paid-order count.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        "WITH paid_customer_orders AS (SELECT customer_id, COUNT(*) AS paid_order_count FROM orders WHERE payment_status = 'paid' GROUP BY customer_id) SELECT customer_id, paid_order_count FROM paid_customer_orders WHERE paid_order_count > (SELECT AVG(paid_order_count) FROM paid_customer_orders) ORDER BY paid_order_count DESC, customer_id;",
+      clue: {
+        draftId: '8f8f8f8f-8f8f-8f8f-8f8f-8f8f8f8f8f8f',
+        revisionId: '90909090-9090-9090-9090-909090909090',
+        sortOrder: 1,
+        clueText:
+          'Create a paid-orders CTE first, then compare each row against an aggregate from that same CTE.',
+      },
+    },
+    checkpoint: {
+      draftId: '91919191-9191-9191-9191-919191919191',
+      revisionId: '92929292-9292-9292-9292-929292929292',
+      datasetDraftId: IDS.sandboxDatasetDraft,
+      datasetRevisionId: IDS.sandboxDatasetRevision,
+      slug: 'ecommerce-repeat-customer-cte-case',
+      title: 'E-commerce Repeat Customer CTE Case Study',
+      brief:
+        'Deliver a mini-case that isolates high-repeat paid customers using a staged CTE pipeline and concise analyst commentary.',
+      passThreshold: 80,
+    },
+  },
+  {
+    levelDraftId: IDS.roadmapLevelDraftL6,
+    levelRevisionId: IDS.roadmapLevelRevisionL6,
+    lessons: [
+      {
+        draftId: '93939393-9393-9393-9393-939393939393',
+        revisionId: '96969696-9696-9696-9696-969696969696',
+        slug: 'window-ranking-for-priority-lists',
+        title: 'Window Ranking for Priority Lists',
+        learningObjectives:
+          'Use `ROW_NUMBER`, `RANK`, and `DENSE_RANK` to produce analyst-ready top lists.',
+        contentMarkdown:
+          'Partition and order data intentionally so ranking logic is stable across recurring stakeholder requests.',
+        sortOrder: 1,
+      },
+      {
+        draftId: '94949494-9494-9494-9494-949494949494',
+        revisionId: '97979797-9797-9797-9797-979797979797',
+        slug: 'running-metrics-with-window-frames',
+        title: 'Running Metrics with Window Frames',
+        learningObjectives:
+          'Compute running totals and progressive shares with explicit window frames.',
+        contentMarkdown:
+          'Use cumulative windows to explain momentum and contribution trends in analyst updates.',
+        sortOrder: 2,
+      },
+      {
+        draftId: '95959595-9595-9595-9595-959595959595',
+        revisionId: '98989898-9898-9898-9898-989898989898',
+        slug: 'analyst-query-patterns-with-ctes-and-windows',
+        title: 'Analyst Query Patterns with CTEs and Windows',
+        learningObjectives:
+          'Combine CTE staging with window functions for explainable advanced reporting.',
+        contentMarkdown:
+          'Build layered queries where CTEs define business logic and windows provide ranked or running metrics.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: '9a9a9a9a-9a9a-9a9a-9a9a-9a9a9a9a9a9a',
+      revisionId: '9b9b9b9b-9b9b-9b9b-9b9b-9b9b9b9b9b9b',
+      datasetDraftId: IDS.sandboxDatasetDraftMusicStore,
+      datasetRevisionId: IDS.sandboxDatasetRevisionMusicStore,
+      slug: 'l6-level-exam-country-revenue-window-ranking',
+      prompt:
+        'Create a country revenue table and use window functions to rank countries and compute running revenue.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        'WITH country_revenue AS (SELECT billing_country, SUM(total) AS revenue FROM invoices GROUP BY billing_country) SELECT billing_country, revenue, DENSE_RANK() OVER (ORDER BY revenue DESC) AS revenue_rank, SUM(revenue) OVER (ORDER BY revenue DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_revenue FROM country_revenue ORDER BY revenue_rank, billing_country;',
+      clue: {
+        draftId: '9c9c9c9c-9c9c-9c9c-9c9c-9c9c9c9c9c9c',
+        revisionId: '9d9d9d9d-9d9d-9d9d-9d9d-9d9d9d9d9d9d',
+        sortOrder: 1,
+        clueText:
+          'Aggregate revenue by country first, then apply rank and running-sum windows on the aggregated result.',
+      },
+    },
+    checkpoint: {
+      draftId: '9e9e9e9e-9e9e-9e9e-9e9e-9e9e9e9e9e9e',
+      revisionId: '9f9f9f9f-9f9f-9f9f-9f9f-9f9f9f9f9f9f',
+      datasetDraftId: IDS.sandboxDatasetDraftMusicStore,
+      datasetRevisionId: IDS.sandboxDatasetRevisionMusicStore,
+      slug: 'music-store-revenue-momentum-checkpoint',
+      title: 'Music Store Revenue Momentum Checkpoint',
+      brief:
+        'Produce a mini-project view that ranks top markets and explains cumulative revenue movement for analyst reporting.',
+      passThreshold: 80,
+    },
+  },
+  {
+    levelDraftId: IDS.roadmapLevelDraftL7,
+    levelRevisionId: IDS.roadmapLevelRevisionL7,
+    lessons: [
+      {
+        draftId: 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0',
+        revisionId: 'a3a3a3a3-a3a3-a3a3-a3a3-a3a3a3a3a3a3',
+        slug: 'data-quality-checks-for-analysts',
+        title: 'Data Quality Checks for Analysts',
+        learningObjectives:
+          'Detect nulls, duplicates, and invalid category values before metric delivery.',
+        contentMarkdown:
+          'Embed lightweight quality checks in SQL workflows so downstream analysis is defensible.',
+        sortOrder: 1,
+      },
+      {
+        draftId: 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1',
+        revisionId: 'a4a4a4a4-a4a4-a4a4-a4a4-a4a4a4a4a4a4',
+        slug: 'query-optimization-basics-for-reporting',
+        title: 'Query Optimization Basics for Reporting',
+        learningObjectives:
+          'Reduce query cost through selective filters, sensible joins, and staged aggregations.',
+        contentMarkdown:
+          'Apply practical optimization habits that keep recurring dashboards responsive and predictable.',
+        sortOrder: 2,
+      },
+      {
+        draftId: 'a2a2a2a2-a2a2-a2a2-a2a2-a2a2a2a2a2a2',
+        revisionId: 'a5a5a5a5-a5a5-a5a5-a5a5-a5a5a5a5a5a5',
+        slug: 'modeling-awareness-for-metric-trust',
+        title: 'Modeling Awareness for Metric Trust',
+        learningObjectives:
+          'Read table grain and relationship shape to prevent metric distortion.',
+        contentMarkdown:
+          'Check grain, key paths, and bridge usage so analyst outputs stay accurate across modeled datasets.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: 'a6a6a6a6-a6a6-a6a6-a6a6-a6a6a6a6a6a6',
+      revisionId: 'a7a7a7a7-a7a7-a7a7-a7a7-a7a7a7a7a7a7',
+      datasetDraftId: IDS.sandboxDatasetDraftHr,
+      datasetRevisionId: IDS.sandboxDatasetRevisionHr,
+      slug: 'l7-level-exam-active-employee-duplicate-scan',
+      prompt:
+        'Flag potential duplicate active employee records by full_name and hire_date, ordered by highest duplicate count.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        "SELECT full_name, hire_date, COUNT(*) AS duplicate_rows FROM employees WHERE employment_status = 'active' GROUP BY full_name, hire_date HAVING COUNT(*) > 1 ORDER BY duplicate_rows DESC, full_name;",
+      clue: {
+        draftId: 'a8a8a8a8-a8a8-a8a8-a8a8-a8a8a8a8a8a8',
+        revisionId: 'a9a9a9a9-a9a9-a9a9-a9a9-a9a9a9a9a9a9',
+        sortOrder: 1,
+        clueText:
+          'Filter to active records first, then group by identity fields and keep only groups with counts above one.',
+      },
+    },
+    checkpoint: {
+      draftId: 'abababab-abab-abab-abab-abababababab',
+      revisionId: 'acacacac-acac-acac-acac-acacacacacac',
+      datasetDraftId: IDS.sandboxDatasetDraftHr,
+      datasetRevisionId: IDS.sandboxDatasetRevisionHr,
+      slug: 'hr-data-quality-and-query-tuning-audit',
+      title: 'HR Data Quality and Query Tuning Audit',
+      brief:
+        'Deliver a short audit case-study with identified quality risks, optimized SQL rewrites, and model-grain notes.',
+      passThreshold: 80,
+    },
+  },
+  {
+    levelDraftId: IDS.roadmapLevelDraftL8,
+    levelRevisionId: IDS.roadmapLevelRevisionL8,
+    lessons: [
+      {
+        draftId: 'adadadad-adad-adad-adad-adadadadadad',
+        revisionId: 'b0b0b0b0-b0b0-b0b0-b0b0-b0b0b0b0b0b0',
+        slug: 'portfolio-question-scoping-and-metric-contracts',
+        title: 'Portfolio Question Scoping and Metric Contracts',
+        learningObjectives:
+          'Define analyst case-study scope, metric contracts, and audience assumptions.',
+        contentMarkdown:
+          'Frame portfolio questions with explicit KPI logic so future capstone execution stays focused and testable.',
+        sortOrder: 1,
+      },
+      {
+        draftId: 'aeaeaeae-aeae-aeae-aeae-aeaeaeaeaeae',
+        revisionId: 'b1b1b1b1-b1b1-b1b1-b1b1-b1b1b1b1b1b1',
+        slug: 'analyst-storytelling-with-query-evidence',
+        title: 'Analyst Storytelling with Query Evidence',
+        learningObjectives:
+          'Translate SQL outputs into concise findings, risks, and recommendations.',
+        contentMarkdown:
+          'Pair reproducible SQL snippets with narrative insights to create stakeholder-ready portfolio artifacts.',
+        sortOrder: 2,
+      },
+      {
+        draftId: 'afafafaf-afaf-afaf-afaf-afafafafafaf',
+        revisionId: 'b2b2b2b2-b2b2-b2b2-b2b2-b2b2b2b2b2b2',
+        slug: 'capstone-prep-analyst-deliverable-packaging',
+        title: 'Capstone Prep, Analyst Deliverable Packaging',
+        learningObjectives:
+          'Package SQL logic, assumptions, and limitations into a capstone-ready analyst bundle.',
+        contentMarkdown:
+          'Prepare a final project structure that can roll directly into capstone build and portfolio review.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: 'b3b3b3b3-b3b3-b3b3-b3b3-b3b3b3b3b3b3',
+      revisionId: 'b4b4b4b4-b4b4-b4b4-b4b4-b4b4b4b4b4b4',
+      datasetDraftId: IDS.sandboxDatasetDraftDataJobMarket,
+      datasetRevisionId: IDS.sandboxDatasetRevisionDataJobMarket,
+      slug: 'l8-level-exam-remote-analyst-skill-leaderboard',
+      prompt:
+        'Build a portfolio-style leaderboard that ranks the top five skills separately for remote and onsite Data Analyst postings.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        "WITH analyst_postings AS (SELECT job_posting_id, is_remote FROM job_postings WHERE role_family = 'Data Analyst'), skill_demand AS (SELECT ap.is_remote, s.skill_name, COUNT(*) AS demand_count FROM analyst_postings ap JOIN job_posting_skills jps ON jps.job_posting_id = ap.job_posting_id JOIN skills s ON s.skill_id = jps.skill_id GROUP BY ap.is_remote, s.skill_name), ranked_skill_demand AS (SELECT is_remote, skill_name, demand_count, DENSE_RANK() OVER (PARTITION BY is_remote ORDER BY demand_count DESC) AS skill_rank FROM skill_demand) SELECT is_remote, skill_name, demand_count, skill_rank FROM ranked_skill_demand WHERE skill_rank <= 5 ORDER BY is_remote DESC, skill_rank, skill_name;",
+      clue: {
+        draftId: 'b5b5b5b5-b5b5-b5b5-b5b5-b5b5b5b5b5b5',
+        revisionId: 'b6b6b6b6-b6b6-b6b6-b6b6-b6b6b6b6b6b6',
+        sortOrder: 1,
+        clueText:
+          'Start with Data Analyst postings, aggregate skill demand by `is_remote`, then rank each partition with `DENSE_RANK`.',
+      },
+    },
+    checkpoint: {
+      draftId: 'b7b7b7b7-b7b7-b7b7-b7b7-b7b7b7b7b7b7',
+      revisionId: 'b8b8b8b8-b8b8-b8b8-b8b8-b8b8b8b8b8b8',
+      datasetDraftId: IDS.sandboxDatasetDraftDataJobMarket,
+      datasetRevisionId: IDS.sandboxDatasetRevisionDataJobMarket,
+      slug: 'analyst-portfolio-capstone-brief-checkpoint',
+      title: 'Analyst Portfolio Capstone Brief Checkpoint',
+      brief:
+        'Produce a portfolio-ready case-study brief with final SQL appendix, findings narrative, and explicit capstone next steps.',
+      passThreshold: 80,
+    },
+  },
 ] as const;
 
 export async function seedMinimalBaseline(
@@ -807,54 +1210,80 @@ export async function seedMinimalBaseline(
       where: { id: IDS.capstoneDraft },
       update: {
         draftId: IDS.contentDraft,
-        levelDraftId: IDS.roadmapLevelDraft,
-        datasetDraftId: IDS.sandboxDatasetDraft,
-        slug: 'customer-retention-review',
-        title: 'Customer Retention Review',
-        brief:
-          'Prepare a compact retention readout from the baseline customer order data.',
-        completionThreshold: 80,
+        levelDraftId: CAPSTONE_BLUEPRINT.levelDraftId,
+        datasetDraftId: CAPSTONE_BLUEPRINT.datasetDraftId,
+        slug: CAPSTONE_BLUEPRINT.slug,
+        title: CAPSTONE_BLUEPRINT.title,
+        brief: CAPSTONE_BLUEPRINT.brief,
+        completionThreshold: CAPSTONE_BLUEPRINT.completionThreshold,
       },
       create: {
-        id: IDS.capstoneDraft,
+        id: CAPSTONE_BLUEPRINT.draftId,
         draftId: IDS.contentDraft,
-        levelDraftId: IDS.roadmapLevelDraft,
-        datasetDraftId: IDS.sandboxDatasetDraft,
-        slug: 'customer-retention-review',
-        title: 'Customer Retention Review',
-        brief:
-          'Prepare a compact retention readout from the baseline customer order data.',
-        completionThreshold: 80,
+        levelDraftId: CAPSTONE_BLUEPRINT.levelDraftId,
+        datasetDraftId: CAPSTONE_BLUEPRINT.datasetDraftId,
+        slug: CAPSTONE_BLUEPRINT.slug,
+        title: CAPSTONE_BLUEPRINT.title,
+        brief: CAPSTONE_BLUEPRINT.brief,
+        completionThreshold: CAPSTONE_BLUEPRINT.completionThreshold,
       },
     }),
-    prismaClient.draftRubricCriterion.upsert({
-      where: { id: IDS.rubricCriterionDraft },
-      update: {
-        miniProjectDraftId: IDS.miniProjectDraft,
-        capstoneDraftId: null,
-        slug: 'correctness',
-        label: 'Correctness',
-        description:
-          'Returned result set answers the stated question accurately.',
-        weight: 1,
-        minScore: 0,
-        maxScore: 100,
-        sortOrder: 1,
-      },
-      create: {
-        id: IDS.rubricCriterionDraft,
-        miniProjectDraftId: IDS.miniProjectDraft,
-        capstoneDraftId: null,
-        slug: 'correctness',
-        label: 'Correctness',
-        description:
-          'Returned result set answers the stated question accurately.',
-        weight: 1,
-        minScore: 0,
-        maxScore: 100,
-        sortOrder: 1,
-      },
-    }),
+    ...MINI_PROJECT_RUBRIC_BLUEPRINT.map((criterion) =>
+      prismaClient.draftRubricCriterion.upsert({
+        where: { id: criterion.draftId },
+        update: {
+          miniProjectDraftId: criterion.miniProjectDraftId,
+          capstoneDraftId: criterion.capstoneDraftId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+        create: {
+          id: criterion.draftId,
+          miniProjectDraftId: criterion.miniProjectDraftId,
+          capstoneDraftId: criterion.capstoneDraftId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+      }),
+    ),
+    ...CAPSTONE_RUBRIC_BLUEPRINT.map((criterion) =>
+      prismaClient.draftRubricCriterion.upsert({
+        where: { id: criterion.draftId },
+        update: {
+          miniProjectDraftId: criterion.miniProjectDraftId,
+          capstoneDraftId: criterion.capstoneDraftId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+        create: {
+          id: criterion.draftId,
+          miniProjectDraftId: criterion.miniProjectDraftId,
+          capstoneDraftId: criterion.capstoneDraftId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+      }),
+    ),
     prismaClient.publishedRevision.upsert({
       where: { id: IDS.publishedRevision },
       update: {
@@ -1116,59 +1545,89 @@ export async function seedMinimalBaseline(
       update: {
         publishedRevisionId: IDS.publishedRevision,
         sourceCapstoneDraftId: IDS.capstoneDraft,
-        levelRevisionId: IDS.roadmapLevelRevision,
-        datasetRevisionId: IDS.sandboxDatasetRevision,
-        slug: 'customer-retention-review',
-        title: 'Customer Retention Review',
-        brief:
-          'Prepare a compact retention readout from the baseline customer order data.',
-        completionThreshold: 80,
+        levelRevisionId: CAPSTONE_BLUEPRINT.levelRevisionId,
+        datasetRevisionId: CAPSTONE_BLUEPRINT.datasetRevisionId,
+        slug: CAPSTONE_BLUEPRINT.slug,
+        title: CAPSTONE_BLUEPRINT.title,
+        brief: CAPSTONE_BLUEPRINT.brief,
+        completionThreshold: CAPSTONE_BLUEPRINT.completionThreshold,
       },
       create: {
-        id: IDS.capstoneRevision,
+        id: CAPSTONE_BLUEPRINT.revisionId,
         publishedRevisionId: IDS.publishedRevision,
         sourceCapstoneDraftId: IDS.capstoneDraft,
-        levelRevisionId: IDS.roadmapLevelRevision,
-        datasetRevisionId: IDS.sandboxDatasetRevision,
-        slug: 'customer-retention-review',
-        title: 'Customer Retention Review',
-        brief:
-          'Prepare a compact retention readout from the baseline customer order data.',
-        completionThreshold: 80,
+        levelRevisionId: CAPSTONE_BLUEPRINT.levelRevisionId,
+        datasetRevisionId: CAPSTONE_BLUEPRINT.datasetRevisionId,
+        slug: CAPSTONE_BLUEPRINT.slug,
+        title: CAPSTONE_BLUEPRINT.title,
+        brief: CAPSTONE_BLUEPRINT.brief,
+        completionThreshold: CAPSTONE_BLUEPRINT.completionThreshold,
       },
     }),
-    prismaClient.rubricCriterionRevision.upsert({
-      where: { id: IDS.rubricCriterionRevision },
-      update: {
-        publishedRevisionId: IDS.publishedRevision,
-        sourceRubricCriterionDraftId: IDS.rubricCriterionDraft,
-        miniProjectRevisionId: IDS.miniProjectRevision,
-        capstoneRevisionId: null,
-        slug: 'correctness',
-        label: 'Correctness',
-        description:
-          'Returned result set answers the stated question accurately.',
-        weight: 1,
-        minScore: 0,
-        maxScore: 100,
-        sortOrder: 1,
-      },
-      create: {
-        id: IDS.rubricCriterionRevision,
-        publishedRevisionId: IDS.publishedRevision,
-        sourceRubricCriterionDraftId: IDS.rubricCriterionDraft,
-        miniProjectRevisionId: IDS.miniProjectRevision,
-        capstoneRevisionId: null,
-        slug: 'correctness',
-        label: 'Correctness',
-        description:
-          'Returned result set answers the stated question accurately.',
-        weight: 1,
-        minScore: 0,
-        maxScore: 100,
-        sortOrder: 1,
-      },
-    }),
+    ...MINI_PROJECT_RUBRIC_BLUEPRINT.map((criterion) =>
+      prismaClient.rubricCriterionRevision.upsert({
+        where: { id: criterion.revisionId },
+        update: {
+          publishedRevisionId: IDS.publishedRevision,
+          sourceRubricCriterionDraftId: criterion.draftId,
+          miniProjectRevisionId: criterion.miniProjectRevisionId,
+          capstoneRevisionId: criterion.capstoneRevisionId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+        create: {
+          id: criterion.revisionId,
+          publishedRevisionId: IDS.publishedRevision,
+          sourceRubricCriterionDraftId: criterion.draftId,
+          miniProjectRevisionId: criterion.miniProjectRevisionId,
+          capstoneRevisionId: criterion.capstoneRevisionId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+      }),
+    ),
+    ...CAPSTONE_RUBRIC_BLUEPRINT.map((criterion) =>
+      prismaClient.rubricCriterionRevision.upsert({
+        where: { id: criterion.revisionId },
+        update: {
+          publishedRevisionId: IDS.publishedRevision,
+          sourceRubricCriterionDraftId: criterion.draftId,
+          miniProjectRevisionId: criterion.miniProjectRevisionId,
+          capstoneRevisionId: criterion.capstoneRevisionId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+        create: {
+          id: criterion.revisionId,
+          publishedRevisionId: IDS.publishedRevision,
+          sourceRubricCriterionDraftId: criterion.draftId,
+          miniProjectRevisionId: criterion.miniProjectRevisionId,
+          capstoneRevisionId: criterion.capstoneRevisionId,
+          slug: criterion.slug,
+          label: criterion.label,
+          description: criterion.description,
+          weight: criterion.weight,
+          minScore: criterion.minScore,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+        },
+      }),
+    ),
   ]);
 }
 
@@ -1177,7 +1636,7 @@ async function main(): Promise<void> {
   await seedMinimalBaseline();
 
   console.log(
-    'Seeded deterministic baseline: 1 admin, 1 draft, 1 published revision, 8 roadmap levels, 12 lessons, 5 assessment items, 5 clues, 4 dataset snapshots, 4 mini-projects, 1 capstone, and 1 rubric criterion.',
+    'Seeded deterministic baseline: 1 admin, 1 draft, 1 published revision, 8 roadmap levels, 24 lessons, 9 assessment items, 9 clues, 4 dataset snapshots, 8 mini-projects, 1 capstone, and 5 rubric criteria.',
   );
 }
 
