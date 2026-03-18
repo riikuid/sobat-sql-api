@@ -25,6 +25,7 @@
     "lint:fix": "eslint \"{src,test,prisma}/**/*.ts\" --fix",
     "typecheck": "tsc --noEmit",
     "test": "DATABASE_URL=postgresql://TEST_USERNAME:TEST_PASSWORD@localhost:5432/TEST_DATABASE?schema=public NODE_ENV=test jest --runInBand",
+    "test:restore:integration": "NODE_ENV=test jest --runInBand --testRegex .*\\.integration-spec\\.ts$",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
