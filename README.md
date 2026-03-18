@@ -2,6 +2,13 @@
 
 Backend bootstrap for the Sobat SQL learning platform. This repository is a standalone `NestJS 11 + Prisma` service managed with `pnpm`.
 
+## Architecture decision records
+
+Backend Task 2 decision freeze documents live in `docs/adr/`.
+
+- Index: `docs/adr/README.md`
+- Scope: topology, env policy, restore model, revisioning, grading, sandbox constraints, and publish cadence
+
 ## Requirements
 
 - Node.js `24.x`
