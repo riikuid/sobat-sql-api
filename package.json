@@ -14,14 +14,15 @@
     "build": "nest build",
     "db:migrate": "prisma migrate dev",
     "db:migrate:status": "prisma migrate status",
+    "db:seed": "prisma db seed",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"{src,test}/**/*.ts\"",
-    "lint:fix": "eslint \"{src,test}/**/*.ts\" --fix",
+    "lint": "eslint \"{src,test,prisma}/**/*.ts\"",
+    "lint:fix": "eslint \"{src,test,prisma}/**/*.ts\" --fix",
     "typecheck": "tsc --noEmit",
     "test": "DATABASE_URL=postgresql://TEST_USERNAME:TEST_PASSWORD@localhost:5432/TEST_DATABASE?schema=public NODE_ENV=test jest --runInBand",
     "test:watch": "jest --watch",
@@ -31,6 +32,9 @@
     "prisma:generate": "prisma generate",
     "prisma:validate": "DATABASE_URL=postgresql://VALIDATION_USERNAME:VALIDATION_PASSWORD@localhost:5432/VALIDATION_DATABASE?schema=public prisma validate",
     "prepare": "husky"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.17",

@@ -28,11 +28,11 @@ corepack pnpm prisma:generate
 
 Runtime config is loaded from `process.env` only and validated on startup.
 
-| Key | Required | Description |
-| --- | --- | --- |
-| `NODE_ENV` | no | Runtime mode. Defaults to `development`. |
-| `PORT` | no | HTTP port. Defaults to `3000`. |
-| `DATABASE_URL` | yes | Prisma PostgreSQL connection string. |
+| Key            | Required | Description                              |
+| -------------- | -------- | ---------------------------------------- |
+| `NODE_ENV`     | no       | Runtime mode. Defaults to `development`. |
+| `PORT`         | no       | HTTP port. Defaults to `3000`.           |
+| `DATABASE_URL` | yes      | Prisma PostgreSQL connection string.     |
 
 ## Local Prisma migration workflow
 
@@ -45,10 +45,21 @@ DATABASE_URL="postgresql://${USER}@localhost:5432/sobat_sql_api_local?schema=pub
 
 The first real migration artifact for the current schema lives under `prisma/migrations/` and can be reapplied later against any local PostgreSQL database by setting `DATABASE_URL` in the command environment.
 
+## Deterministic seed workflow
+
+After the migration runs, seed the minimal deterministic baseline dataset with the same env-driven database URL.
+
+```bash
+DATABASE_URL="postgresql://${USER}@localhost:5432/sobat_sql_api_local?schema=public&host=/tmp" corepack pnpm db:seed
+```
+
+The seed is intentionally limited to one bootstrap content draft plus one immutable published revision, with a single roadmap level, lesson, assessment item, clue, sandbox dataset snapshot, mini-project, capstone, and rubric criterion. It also creates a bootstrap-only admin row at `admin@sobat-sql.local` with a deterministic placeholder password hash for local setup only.
+
 ## Commands
 
 ```bash
 corepack pnpm db:migrate
+corepack pnpm db:seed
 corepack pnpm db:migrate:status
 corepack pnpm lint
 corepack pnpm typecheck
