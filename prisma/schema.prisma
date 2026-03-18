@@ -6,3 +6,722 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum AdminRole {
+  CONTENT_ADMIN
+}
+
+enum DraftStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum AssessmentKind {
+  LESSON_QUIZ
+  LEVEL_EXAM
+}
+
+enum AssessmentAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+}
+
+enum RestoreCodeStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum ProgressSnapshotReason {
+  AUTO_SAVE
+  RESTORE
+  MANUAL
+}
+
+enum SandboxSessionStatus {
+  ACTIVE
+  RESET
+  CLOSED
+  EXPIRED
+}
+
+enum SandboxAuditEvent {
+  SESSION_OPENED
+  SESSION_OPEN_REJECTED
+  QUERY_EXECUTED
+  QUERY_REJECTED
+  SESSION_RESET
+  SESSION_CLOSED
+}
+
+enum SandboxAuditStatus {
+  SUCCESS
+  FAILURE
+}
+
+enum SandboxFailureReason {
+  STATEMENT_NOT_ALLOWED
+  RESULT_ROW_CAP_EXCEEDED
+  STATEMENT_TIMEOUT
+  SESSION_CAP_REACHED
+}
+
+enum SandboxStatementKind {
+  SELECT
+  WITH
+  READ_ONLY_EXPLAIN
+  CREATE_TEMP_TABLE
+  INSERT
+  UPDATE
+  DELETE
+  UNKNOWN
+}
+
+enum SubmissionStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+}
+
+model AdminUser {
+  id                 String              @id @default(uuid()) @db.Uuid
+  email              String              @unique @db.VarChar(320)
+  passwordHash       String              @db.VarChar(255)
+  role               AdminRole           @default(CONTENT_ADMIN)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime            @updatedAt @db.Timestamptz(6)
+  createdDrafts      ContentDraft[]      @relation("DraftCreatedByAdmin")
+  updatedDrafts      ContentDraft[]      @relation("DraftUpdatedByAdmin")
+  publishedRevisions PublishedRevision[] @relation("RevisionPublishedByAdmin")
+}
+
+model ContentDraft {
+  id                 String                @id @default(uuid()) @db.Uuid
+  slug               String                @unique @db.VarChar(120)
+  title              String                @db.VarChar(160)
+  status             DraftStatus           @default(ACTIVE)
+  notes              String?               @db.Text
+  createdByAdminId   String                @db.Uuid
+  updatedByAdminId   String                @db.Uuid
+  createdAt          DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime              @updatedAt @db.Timestamptz(6)
+  createdByAdmin     AdminUser             @relation("DraftCreatedByAdmin", fields: [createdByAdminId], references: [id])
+  updatedByAdmin     AdminUser             @relation("DraftUpdatedByAdmin", fields: [updatedByAdminId], references: [id])
+  publishedRevisions PublishedRevision[]   @relation("RevisionSourceDraft")
+  roadmapLevels      DraftRoadmapLevel[]
+  lessons            DraftLesson[]
+  assessmentItems    DraftAssessmentItem[]
+  datasets           DraftSandboxDataset[]
+  miniProjects       DraftMiniProject[]
+  capstones          DraftCapstone[]
+
+  @@index([createdByAdminId])
+  @@index([updatedByAdminId])
+}
+
+model DraftRoadmapLevel {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  draftId             String                 @db.Uuid
+  prerequisiteLevelId String?                @db.Uuid
+  slug                String                 @db.VarChar(120)
+  code                String                 @db.VarChar(32)
+  title               String                 @db.VarChar(160)
+  description         String?                @db.Text
+  sortOrder           Int
+  draft               ContentDraft           @relation(fields: [draftId], references: [id])
+  prerequisiteLevel   DraftRoadmapLevel?     @relation("DraftLevelPrerequisite", fields: [prerequisiteLevelId], references: [id])
+  dependentLevels     DraftRoadmapLevel[]    @relation("DraftLevelPrerequisite")
+  lessons             DraftLesson[]
+  assessmentItems     DraftAssessmentItem[]
+  miniProjects        DraftMiniProject[]
+  capstones           DraftCapstone[]
+  publishedSnapshots  RoadmapLevelRevision[] @relation("SourceLevelDraft")
+
+  @@unique([draftId, slug])
+  @@unique([draftId, code])
+  @@unique([draftId, sortOrder])
+  @@index([prerequisiteLevelId])
+}
+
+model DraftLesson {
+  id                 String                @id @default(uuid()) @db.Uuid
+  draftId            String                @db.Uuid
+  levelDraftId       String                @db.Uuid
+  slug               String                @db.VarChar(120)
+  title              String                @db.VarChar(160)
+  learningObjectives String?               @db.Text
+  contentMarkdown    String?               @db.Text
+  sortOrder          Int
+  draft              ContentDraft          @relation(fields: [draftId], references: [id])
+  levelDraft         DraftRoadmapLevel     @relation(fields: [levelDraftId], references: [id])
+  assessmentItems    DraftAssessmentItem[]
+  publishedSnapshots LessonRevision[]      @relation("SourceLessonDraft")
+
+  @@unique([levelDraftId, slug])
+  @@unique([levelDraftId, sortOrder])
+  @@index([draftId])
+}
+
+model DraftAssessmentItem {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  draftId            String                   @db.Uuid
+  lessonDraftId      String?                  @db.Uuid
+  levelDraftId       String?                  @db.Uuid
+  datasetDraftId     String?                  @db.Uuid
+  kind               AssessmentKind
+  slug               String                   @db.VarChar(120)
+  prompt             String                   @db.Text
+  sortOrder          Int
+  passThreshold      Int                      @default(70)
+  maxClues           Int                      @default(2)
+  retryLimit         Int?
+  expectedAnswerSql  String?                  @db.Text
+  draft              ContentDraft             @relation(fields: [draftId], references: [id])
+  lessonDraft        DraftLesson?             @relation(fields: [lessonDraftId], references: [id])
+  levelDraft         DraftRoadmapLevel?       @relation(fields: [levelDraftId], references: [id])
+  datasetDraft       DraftSandboxDataset?     @relation(fields: [datasetDraftId], references: [id])
+  clues              DraftAssessmentClue[]
+  publishedSnapshots AssessmentItemRevision[] @relation("SourceAssessmentDraft")
+
+  @@unique([draftId, slug])
+  @@index([lessonDraftId, sortOrder])
+  @@index([levelDraftId, sortOrder])
+  @@index([datasetDraftId])
+}
+
+model DraftAssessmentClue {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  assessmentItemDraftId String                   @db.Uuid
+  sortOrder             Int
+  clueText              String                   @db.Text
+  penalty               Int                      @default(-10)
+  assessmentItemDraft   DraftAssessmentItem      @relation(fields: [assessmentItemDraftId], references: [id])
+  publishedSnapshots    AssessmentClueRevision[] @relation("SourceAssessmentClueDraft")
+
+  @@unique([assessmentItemDraftId, sortOrder])
+}
+
+model DraftSandboxDataset {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  draftId            String                   @db.Uuid
+  slug               String                   @db.VarChar(120)
+  name               String                   @db.VarChar(160)
+  description        String?                  @db.Text
+  schemaName         String?                  @db.VarChar(63)
+  isReadonlyBaseline Boolean                  @default(true)
+  draft              ContentDraft             @relation(fields: [draftId], references: [id])
+  assessmentItems    DraftAssessmentItem[]
+  miniProjects       DraftMiniProject[]
+  capstones          DraftCapstone[]
+  publishedSnapshots SandboxDatasetRevision[] @relation("SourceDatasetDraft")
+
+  @@unique([draftId, slug])
+}
+
+model DraftMiniProject {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  draftId            String                 @db.Uuid
+  levelDraftId       String                 @db.Uuid
+  datasetDraftId     String?                @db.Uuid
+  slug               String                 @db.VarChar(120)
+  title              String                 @db.VarChar(160)
+  brief              String                 @db.Text
+  passThreshold      Int?
+  draft              ContentDraft           @relation(fields: [draftId], references: [id])
+  levelDraft         DraftRoadmapLevel      @relation(fields: [levelDraftId], references: [id])
+  datasetDraft       DraftSandboxDataset?   @relation(fields: [datasetDraftId], references: [id])
+  rubricCriteria     DraftRubricCriterion[]
+  publishedSnapshots MiniProjectRevision[]  @relation("SourceMiniProjectDraft")
+
+  @@unique([draftId, slug])
+  @@index([levelDraftId])
+  @@index([datasetDraftId])
+}
+
+model DraftCapstone {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  draftId             String                 @db.Uuid
+  levelDraftId        String                 @db.Uuid
+  datasetDraftId      String?                @db.Uuid
+  slug                String                 @db.VarChar(120)
+  title               String                 @db.VarChar(160)
+  brief               String                 @db.Text
+  completionThreshold Int                    @default(80)
+  draft               ContentDraft           @relation(fields: [draftId], references: [id])
+  levelDraft          DraftRoadmapLevel      @relation(fields: [levelDraftId], references: [id])
+  datasetDraft        DraftSandboxDataset?   @relation(fields: [datasetDraftId], references: [id])
+  rubricCriteria      DraftRubricCriterion[]
+  publishedSnapshots  CapstoneRevision[]     @relation("SourceCapstoneDraft")
+
+  @@unique([draftId, slug])
+  @@index([levelDraftId])
+  @@index([datasetDraftId])
+}
+
+model DraftRubricCriterion {
+  id                 String                    @id @default(uuid()) @db.Uuid
+  miniProjectDraftId String?                   @db.Uuid
+  capstoneDraftId    String?                   @db.Uuid
+  slug               String                    @db.VarChar(120)
+  label              String                    @db.VarChar(160)
+  description        String?                   @db.Text
+  weight             Int                       @default(1)
+  minScore           Int                       @default(0)
+  maxScore           Int                       @default(100)
+  sortOrder          Int
+  miniProjectDraft   DraftMiniProject?         @relation(fields: [miniProjectDraftId], references: [id])
+  capstoneDraft      DraftCapstone?            @relation(fields: [capstoneDraftId], references: [id])
+  publishedSnapshots RubricCriterionRevision[] @relation("SourceRubricCriterionDraft")
+
+  @@index([miniProjectDraftId, sortOrder])
+  @@index([capstoneDraftId, sortOrder])
+}
+
+model PublishedRevision {
+  id                               String                    @id @default(uuid()) @db.Uuid
+  sourceDraftId                    String                    @db.Uuid
+  publishedByAdminId               String                    @db.Uuid
+  priorPublishedRevisionId         String?                   @db.Uuid
+  publishNotes                     String?                   @db.Text
+  immutableSnapshotCreated         Boolean                   @default(true)
+  publishedAt                      DateTime                  @default(now()) @db.Timestamptz(6)
+  learnerVisibleAt                 DateTime                  @default(now()) @db.Timestamptz(6)
+  cluePenaltyPerUse                Int                       @default(-10)
+  maxCluesPerItem                  Int                       @default(2)
+  lessonExamPassThreshold          Int                       @default(70)
+  examRetryCapPerPublishedRevision Int                       @default(3)
+  capstoneCompletionThreshold      Int                       @default(80)
+  sourceDraft                      ContentDraft              @relation("RevisionSourceDraft", fields: [sourceDraftId], references: [id])
+  publishedByAdmin                 AdminUser                 @relation("RevisionPublishedByAdmin", fields: [publishedByAdminId], references: [id])
+  priorPublishedRevision           PublishedRevision?        @relation("PublishedRevisionLineage", fields: [priorPublishedRevisionId], references: [id])
+  nextPublishedRevisions           PublishedRevision[]       @relation("PublishedRevisionLineage")
+  roadmapLevels                    RoadmapLevelRevision[]
+  lessons                          LessonRevision[]
+  assessmentItems                  AssessmentItemRevision[]
+  assessmentClues                  AssessmentClueRevision[]
+  datasets                         SandboxDatasetRevision[]
+  miniProjects                     MiniProjectRevision[]
+  capstones                        CapstoneRevision[]
+  rubricCriteria                   RubricCriterionRevision[]
+  assessmentAttempts               AssessmentAttempt[]
+  progressSnapshots                ProgressSnapshot[]
+  sandboxSessions                  SandboxSession[]
+  sandboxAuditLogs                 SandboxAuditLog[]
+  miniProjectSubmissions           MiniProjectSubmission[]
+  capstoneSubmissions              CapstoneSubmission[]
+
+  @@index([sourceDraftId, learnerVisibleAt])
+  @@index([publishedByAdminId])
+  @@index([priorPublishedRevisionId])
+}
+
+model RoadmapLevelRevision {
+  id                          String                   @id @default(uuid()) @db.Uuid
+  publishedRevisionId         String                   @db.Uuid
+  sourceLevelDraftId          String                   @db.Uuid
+  prerequisiteLevelRevisionId String?                  @db.Uuid
+  slug                        String                   @db.VarChar(120)
+  code                        String                   @db.VarChar(32)
+  title                       String                   @db.VarChar(160)
+  description                 String?                  @db.Text
+  sortOrder                   Int
+  publishedRevision           PublishedRevision        @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft                 DraftRoadmapLevel        @relation("SourceLevelDraft", fields: [sourceLevelDraftId], references: [id])
+  prerequisiteLevelRevision   RoadmapLevelRevision?    @relation("RevisionLevelPrerequisite", fields: [prerequisiteLevelRevisionId], references: [id])
+  dependentLevelRevisions     RoadmapLevelRevision[]   @relation("RevisionLevelPrerequisite")
+  lessons                     LessonRevision[]
+  assessmentItems             AssessmentItemRevision[]
+  miniProjects                MiniProjectRevision[]
+  capstones                   CapstoneRevision[]
+  lastVisitedBySnapshots      ProgressSnapshot[]       @relation("ProgressSnapshotLastLevel")
+
+  @@unique([publishedRevisionId, slug])
+  @@unique([publishedRevisionId, code])
+  @@unique([publishedRevisionId, sourceLevelDraftId])
+  @@unique([publishedRevisionId, sortOrder])
+  @@index([prerequisiteLevelRevisionId])
+}
+
+model LessonRevision {
+  id                     String                   @id @default(uuid()) @db.Uuid
+  publishedRevisionId    String                   @db.Uuid
+  sourceLessonDraftId    String                   @db.Uuid
+  levelRevisionId        String                   @db.Uuid
+  slug                   String                   @db.VarChar(120)
+  title                  String                   @db.VarChar(160)
+  learningObjectives     String?                  @db.Text
+  contentMarkdown        String?                  @db.Text
+  sortOrder              Int
+  publishedRevision      PublishedRevision        @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft            DraftLesson              @relation("SourceLessonDraft", fields: [sourceLessonDraftId], references: [id])
+  levelRevision          RoadmapLevelRevision     @relation(fields: [levelRevisionId], references: [id])
+  assessmentItems        AssessmentItemRevision[]
+  lastVisitedBySnapshots ProgressSnapshot[]       @relation("ProgressSnapshotLastLesson")
+
+  @@unique([levelRevisionId, slug])
+  @@unique([levelRevisionId, sortOrder])
+  @@unique([publishedRevisionId, sourceLessonDraftId])
+}
+
+model AssessmentItemRevision {
+  id                      String                   @id @default(uuid()) @db.Uuid
+  publishedRevisionId     String                   @db.Uuid
+  sourceAssessmentDraftId String                   @db.Uuid
+  lessonRevisionId        String?                  @db.Uuid
+  levelRevisionId         String?                  @db.Uuid
+  datasetRevisionId       String?                  @db.Uuid
+  kind                    AssessmentKind
+  slug                    String                   @db.VarChar(120)
+  prompt                  String                   @db.Text
+  sortOrder               Int
+  passThreshold           Int
+  maxClues                Int
+  cluePenaltyPerUse       Int
+  retryLimit              Int?
+  expectedAnswerSql       String?                  @db.Text
+  publishedRevision       PublishedRevision        @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft             DraftAssessmentItem      @relation("SourceAssessmentDraft", fields: [sourceAssessmentDraftId], references: [id])
+  lessonRevision          LessonRevision?          @relation(fields: [lessonRevisionId], references: [id])
+  levelRevision           RoadmapLevelRevision?    @relation(fields: [levelRevisionId], references: [id])
+  datasetRevision         SandboxDatasetRevision?  @relation(fields: [datasetRevisionId], references: [id])
+  clues                   AssessmentClueRevision[]
+  attempts                AssessmentAttempt[]
+
+  @@unique([publishedRevisionId, slug])
+  @@unique([publishedRevisionId, sourceAssessmentDraftId])
+  @@index([lessonRevisionId, sortOrder])
+  @@index([levelRevisionId, sortOrder])
+  @@index([datasetRevisionId])
+}
+
+model AssessmentClueRevision {
+  id                          String                        @id @default(uuid()) @db.Uuid
+  publishedRevisionId         String                        @db.Uuid
+  sourceAssessmentClueDraftId String                        @db.Uuid
+  assessmentItemRevisionId    String                        @db.Uuid
+  sortOrder                   Int
+  clueText                    String                        @db.Text
+  penalty                     Int
+  publishedRevision           PublishedRevision             @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft                 DraftAssessmentClue           @relation("SourceAssessmentClueDraft", fields: [sourceAssessmentClueDraftId], references: [id])
+  assessmentItemRevision      AssessmentItemRevision        @relation(fields: [assessmentItemRevisionId], references: [id])
+  attemptClueReveals          AssessmentAttemptClueReveal[]
+
+  @@unique([assessmentItemRevisionId, sortOrder])
+  @@unique([publishedRevisionId, sourceAssessmentClueDraftId])
+}
+
+model SandboxDatasetRevision {
+  id                   String                   @id @default(uuid()) @db.Uuid
+  publishedRevisionId  String                   @db.Uuid
+  sourceDatasetDraftId String                   @db.Uuid
+  slug                 String                   @db.VarChar(120)
+  name                 String                   @db.VarChar(160)
+  description          String?                  @db.Text
+  schemaName           String?                  @db.VarChar(63)
+  isReadonlyBaseline   Boolean                  @default(true)
+  publishedRevision    PublishedRevision        @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft          DraftSandboxDataset      @relation("SourceDatasetDraft", fields: [sourceDatasetDraftId], references: [id])
+  assessmentItems      AssessmentItemRevision[]
+  miniProjects         MiniProjectRevision[]
+  capstones            CapstoneRevision[]
+  sandboxSessions      SandboxSession[]
+  sandboxAuditLogs     SandboxAuditLog[]
+
+  @@unique([publishedRevisionId, slug])
+  @@unique([publishedRevisionId, sourceDatasetDraftId])
+}
+
+model MiniProjectRevision {
+  id                       String                    @id @default(uuid()) @db.Uuid
+  publishedRevisionId      String                    @db.Uuid
+  sourceMiniProjectDraftId String                    @db.Uuid
+  levelRevisionId          String                    @db.Uuid
+  datasetRevisionId        String?                   @db.Uuid
+  slug                     String                    @db.VarChar(120)
+  title                    String                    @db.VarChar(160)
+  brief                    String                    @db.Text
+  passThreshold            Int?
+  publishedRevision        PublishedRevision         @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft              DraftMiniProject          @relation("SourceMiniProjectDraft", fields: [sourceMiniProjectDraftId], references: [id])
+  levelRevision            RoadmapLevelRevision      @relation(fields: [levelRevisionId], references: [id])
+  datasetRevision          SandboxDatasetRevision?   @relation(fields: [datasetRevisionId], references: [id])
+  rubricCriteria           RubricCriterionRevision[]
+  submissions              MiniProjectSubmission[]
+
+  @@unique([publishedRevisionId, slug])
+  @@unique([publishedRevisionId, sourceMiniProjectDraftId])
+  @@index([levelRevisionId])
+  @@index([datasetRevisionId])
+}
+
+model CapstoneRevision {
+  id                    String                    @id @default(uuid()) @db.Uuid
+  publishedRevisionId   String                    @db.Uuid
+  sourceCapstoneDraftId String                    @db.Uuid
+  levelRevisionId       String                    @db.Uuid
+  datasetRevisionId     String?                   @db.Uuid
+  slug                  String                    @db.VarChar(120)
+  title                 String                    @db.VarChar(160)
+  brief                 String                    @db.Text
+  completionThreshold   Int                       @default(80)
+  publishedRevision     PublishedRevision         @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft           DraftCapstone             @relation("SourceCapstoneDraft", fields: [sourceCapstoneDraftId], references: [id])
+  levelRevision         RoadmapLevelRevision      @relation(fields: [levelRevisionId], references: [id])
+  datasetRevision       SandboxDatasetRevision?   @relation(fields: [datasetRevisionId], references: [id])
+  rubricCriteria        RubricCriterionRevision[]
+  submissions           CapstoneSubmission[]
+
+  @@unique([publishedRevisionId, slug])
+  @@unique([publishedRevisionId, sourceCapstoneDraftId])
+  @@index([levelRevisionId])
+  @@index([datasetRevisionId])
+}
+
+model RubricCriterionRevision {
+  id                           String                   @id @default(uuid()) @db.Uuid
+  publishedRevisionId          String                   @db.Uuid
+  sourceRubricCriterionDraftId String                   @db.Uuid
+  miniProjectRevisionId        String?                  @db.Uuid
+  capstoneRevisionId           String?                  @db.Uuid
+  slug                         String                   @db.VarChar(120)
+  label                        String                   @db.VarChar(160)
+  description                  String?                  @db.Text
+  weight                       Int                      @default(1)
+  minScore                     Int                      @default(0)
+  maxScore                     Int                      @default(100)
+  sortOrder                    Int
+  publishedRevision            PublishedRevision        @relation(fields: [publishedRevisionId], references: [id])
+  sourceDraft                  DraftRubricCriterion     @relation("SourceRubricCriterionDraft", fields: [sourceRubricCriterionDraftId], references: [id])
+  miniProjectRevision          MiniProjectRevision?     @relation(fields: [miniProjectRevisionId], references: [id])
+  capstoneRevision             CapstoneRevision?        @relation(fields: [capstoneRevisionId], references: [id])
+  miniProjectScores            MiniProjectRubricScore[]
+  capstoneScores               CapstoneRubricScore[]
+
+  @@unique([publishedRevisionId, sourceRubricCriterionDraftId])
+  @@index([miniProjectRevisionId, sortOrder])
+  @@index([capstoneRevisionId, sortOrder])
+}
+
+model AnonymousLearner {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  createdAt              DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime                @updatedAt @db.Timestamptz(6)
+  lastActiveAt           DateTime                @default(now()) @db.Timestamptz(6)
+  restoreCodeRecords     RestoreCodeRecord[]
+  assessmentAttempts     AssessmentAttempt[]
+  progressSnapshots      ProgressSnapshot[]
+  sandboxSessions        SandboxSession[]
+  sandboxAuditLogs       SandboxAuditLog[]
+  miniProjectSubmissions MiniProjectSubmission[]
+  capstoneSubmissions    CapstoneSubmission[]
+}
+
+model RestoreCodeRecord {
+  id                     String            @id @default(uuid()) @db.Uuid
+  learnerId              String            @db.Uuid
+  restoreCodeHash        String            @unique @db.VarChar(255)
+  groupedFormat          String            @default("XXXX-XXXX-XXXX-XXXX") @db.VarChar(32)
+  segmentLength          Int               @default(4)
+  segmentCount           Int               @default(4)
+  status                 RestoreCodeStatus @default(ACTIVE)
+  issuedAt               DateTime          @default(now()) @db.Timestamptz(6)
+  lastSuccessfulLookupAt DateTime?         @db.Timestamptz(6)
+  lastFailedLookupAt     DateTime?         @db.Timestamptz(6)
+  failedLookupCount      Int               @default(0)
+  revokedAt              DateTime?         @db.Timestamptz(6)
+  learner                AnonymousLearner  @relation(fields: [learnerId], references: [id])
+
+  @@index([learnerId, status])
+}
+
+model AssessmentAttempt {
+  id                       String                        @id @default(uuid()) @db.Uuid
+  learnerId                String                        @db.Uuid
+  publishedRevisionId      String                        @db.Uuid
+  assessmentItemRevisionId String                        @db.Uuid
+  status                   AssessmentAttemptStatus       @default(IN_PROGRESS)
+  startedAt                DateTime                      @default(now()) @db.Timestamptz(6)
+  submittedAt              DateTime?                     @db.Timestamptz(6)
+  gradedAt                 DateTime?                     @db.Timestamptz(6)
+  submittedAnswerSql       String?                       @db.Text
+  clueUsages               Int                           @default(0)
+  clueDeductionTotal       Int                           @default(0)
+  cluePenaltyPerUse        Int
+  maxCluesPerItem          Int
+  passThreshold            Int
+  rawScore                 Int?
+  finalScore               Int?
+  passed                   Boolean?
+  learner                  AnonymousLearner              @relation(fields: [learnerId], references: [id])
+  publishedRevision        PublishedRevision             @relation(fields: [publishedRevisionId], references: [id])
+  assessmentItemRevision   AssessmentItemRevision        @relation(fields: [assessmentItemRevisionId], references: [id])
+  clueReveals              AssessmentAttemptClueReveal[]
+  latestForSnapshots       ProgressSnapshot[]            @relation("ProgressSnapshotLatestAssessmentAttempt")
+
+  @@index([learnerId, publishedRevisionId, assessmentItemRevisionId])
+  @@index([assessmentItemRevisionId, startedAt])
+}
+
+model AssessmentAttemptClueReveal {
+  id             String                 @id @default(uuid()) @db.Uuid
+  attemptId      String                 @db.Uuid
+  clueRevisionId String                 @db.Uuid
+  usageIndex     Int
+  revealedAt     DateTime               @default(now()) @db.Timestamptz(6)
+  attempt        AssessmentAttempt      @relation(fields: [attemptId], references: [id])
+  clueRevision   AssessmentClueRevision @relation(fields: [clueRevisionId], references: [id])
+
+  @@unique([attemptId, clueRevisionId])
+  @@unique([attemptId, usageIndex])
+}
+
+model MiniProjectSubmission {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  learnerId             String                   @db.Uuid
+  publishedRevisionId   String                   @db.Uuid
+  miniProjectRevisionId String                   @db.Uuid
+  status                SubmissionStatus         @default(IN_PROGRESS)
+  startedAt             DateTime                 @default(now()) @db.Timestamptz(6)
+  submittedAt           DateTime?                @db.Timestamptz(6)
+  gradedAt              DateTime?                @db.Timestamptz(6)
+  submittedSql          String?                  @db.Text
+  interpretationNotes   String?                  @db.Text
+  feedbackSummary       String?                  @db.Text
+  finalScore            Int?
+  passed                Boolean?
+  learner               AnonymousLearner         @relation(fields: [learnerId], references: [id])
+  publishedRevision     PublishedRevision        @relation(fields: [publishedRevisionId], references: [id])
+  miniProjectRevision   MiniProjectRevision      @relation(fields: [miniProjectRevisionId], references: [id])
+  rubricScores          MiniProjectRubricScore[]
+  latestForSnapshots    ProgressSnapshot[]       @relation("ProgressSnapshotLatestMiniProjectSubmission")
+
+  @@index([learnerId, publishedRevisionId, miniProjectRevisionId])
+}
+
+model MiniProjectRubricScore {
+  id                        String                  @id @default(uuid()) @db.Uuid
+  submissionId              String                  @db.Uuid
+  rubricCriterionRevisionId String                  @db.Uuid
+  score                     Int
+  notes                     String?                 @db.Text
+  submission                MiniProjectSubmission   @relation(fields: [submissionId], references: [id])
+  rubricCriterionRevision   RubricCriterionRevision @relation(fields: [rubricCriterionRevisionId], references: [id])
+
+  @@unique([submissionId, rubricCriterionRevisionId])
+}
+
+model CapstoneSubmission {
+  id                  String                @id @default(uuid()) @db.Uuid
+  learnerId           String                @db.Uuid
+  publishedRevisionId String                @db.Uuid
+  capstoneRevisionId  String                @db.Uuid
+  status              SubmissionStatus      @default(IN_PROGRESS)
+  startedAt           DateTime              @default(now()) @db.Timestamptz(6)
+  submittedAt         DateTime?             @db.Timestamptz(6)
+  gradedAt            DateTime?             @db.Timestamptz(6)
+  submittedSql        String?               @db.Text
+  interpretationNotes String?               @db.Text
+  feedbackSummary     String?               @db.Text
+  finalRubricScore    Int?
+  completed           Boolean?
+  learner             AnonymousLearner      @relation(fields: [learnerId], references: [id])
+  publishedRevision   PublishedRevision     @relation(fields: [publishedRevisionId], references: [id])
+  capstoneRevision    CapstoneRevision      @relation(fields: [capstoneRevisionId], references: [id])
+  rubricScores        CapstoneRubricScore[]
+  latestForSnapshots  ProgressSnapshot[]    @relation("ProgressSnapshotLatestCapstoneSubmission")
+
+  @@index([learnerId, publishedRevisionId, capstoneRevisionId])
+}
+
+model CapstoneRubricScore {
+  id                        String                  @id @default(uuid()) @db.Uuid
+  submissionId              String                  @db.Uuid
+  rubricCriterionRevisionId String                  @db.Uuid
+  score                     Int
+  notes                     String?                 @db.Text
+  submission                CapstoneSubmission      @relation(fields: [submissionId], references: [id])
+  rubricCriterionRevision   RubricCriterionRevision @relation(fields: [rubricCriterionRevisionId], references: [id])
+
+  @@unique([submissionId, rubricCriterionRevisionId])
+}
+
+model ProgressSnapshot {
+  id                            String                 @id @default(uuid()) @db.Uuid
+  learnerId                     String                 @db.Uuid
+  activePublishedRevisionId     String                 @db.Uuid
+  lastVisitedLevelRevisionId    String?                @db.Uuid
+  lastVisitedLessonRevisionId   String?                @db.Uuid
+  latestAssessmentAttemptId     String?                @db.Uuid
+  latestMiniProjectSubmissionId String?                @db.Uuid
+  latestCapstoneSubmissionId    String?                @db.Uuid
+  latestSandboxSessionId        String?                @db.Uuid
+  lessonQuizzesPassed           Int                    @default(0)
+  levelExamsPassed              Int                    @default(0)
+  miniProjectsPassed            Int                    @default(0)
+  capstoneCompleted             Boolean                @default(false)
+  snapshotReason                ProgressSnapshotReason @default(AUTO_SAVE)
+  capturedAt                    DateTime               @default(now()) @db.Timestamptz(6)
+  learner                       AnonymousLearner       @relation(fields: [learnerId], references: [id])
+  activePublishedRevision       PublishedRevision      @relation(fields: [activePublishedRevisionId], references: [id])
+  lastVisitedLevelRevision      RoadmapLevelRevision?  @relation("ProgressSnapshotLastLevel", fields: [lastVisitedLevelRevisionId], references: [id])
+  lastVisitedLessonRevision     LessonRevision?        @relation("ProgressSnapshotLastLesson", fields: [lastVisitedLessonRevisionId], references: [id])
+  latestAssessmentAttempt       AssessmentAttempt?     @relation("ProgressSnapshotLatestAssessmentAttempt", fields: [latestAssessmentAttemptId], references: [id])
+  latestMiniProjectSubmission   MiniProjectSubmission? @relation("ProgressSnapshotLatestMiniProjectSubmission", fields: [latestMiniProjectSubmissionId], references: [id])
+  latestCapstoneSubmission      CapstoneSubmission?    @relation("ProgressSnapshotLatestCapstoneSubmission", fields: [latestCapstoneSubmissionId], references: [id])
+  latestSandboxSession          SandboxSession?        @relation("ProgressSnapshotLatestSandboxSession", fields: [latestSandboxSessionId], references: [id])
+
+  @@index([learnerId, activePublishedRevisionId, capturedAt])
+  @@index([lastVisitedLevelRevisionId])
+  @@index([lastVisitedLessonRevisionId])
+}
+
+model SandboxSession {
+  id                  String                  @id @default(uuid()) @db.Uuid
+  learnerId           String                  @db.Uuid
+  publishedRevisionId String                  @db.Uuid
+  datasetRevisionId   String?                 @db.Uuid
+  status              SandboxSessionStatus    @default(ACTIVE)
+  statementTimeoutMs  Int                     @default(5000)
+  rowCap              Int                     @default(200)
+  connectionHandle    String?                 @db.VarChar(128)
+  openedAt            DateTime                @default(now()) @db.Timestamptz(6)
+  lastActivityAt      DateTime                @default(now()) @db.Timestamptz(6)
+  lastResetAt         DateTime?               @db.Timestamptz(6)
+  closedAt            DateTime?               @db.Timestamptz(6)
+  learner             AnonymousLearner        @relation(fields: [learnerId], references: [id])
+  publishedRevision   PublishedRevision       @relation(fields: [publishedRevisionId], references: [id])
+  datasetRevision     SandboxDatasetRevision? @relation(fields: [datasetRevisionId], references: [id])
+  auditLogs           SandboxAuditLog[]
+  latestForSnapshots  ProgressSnapshot[]      @relation("ProgressSnapshotLatestSandboxSession")
+
+  @@index([learnerId, status])
+  @@index([publishedRevisionId])
+  @@index([datasetRevisionId])
+}
+
+model SandboxAuditLog {
+  id                  String                  @id @default(uuid()) @db.Uuid
+  sessionId           String?                 @db.Uuid
+  learnerId           String                  @db.Uuid
+  publishedRevisionId String                  @db.Uuid
+  datasetRevisionId   String?                 @db.Uuid
+  event               SandboxAuditEvent
+  status              SandboxAuditStatus
+  statementKind       SandboxStatementKind?
+  queryHash           String?                 @db.VarChar(128)
+  failureReason       SandboxFailureReason?
+  executionLatencyMs  Int?
+  rowCount            Int?
+  details             String?                 @db.Text
+  occurredAt          DateTime                @default(now()) @db.Timestamptz(6)
+  session             SandboxSession?         @relation(fields: [sessionId], references: [id])
+  learner             AnonymousLearner        @relation(fields: [learnerId], references: [id])
+  publishedRevision   PublishedRevision       @relation(fields: [publishedRevisionId], references: [id])
+  datasetRevision     SandboxDatasetRevision? @relation(fields: [datasetRevisionId], references: [id])
+
+  @@index([sessionId, occurredAt])
+  @@index([learnerId, occurredAt])
+  @@index([publishedRevisionId, occurredAt])
+}
