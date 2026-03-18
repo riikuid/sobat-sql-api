@@ -34,9 +34,22 @@ Runtime config is loaded from `process.env` only and validated on startup.
 | `PORT` | no | HTTP port. Defaults to `3000`. |
 | `DATABASE_URL` | yes | Prisma PostgreSQL connection string. |
 
+## Local Prisma migration workflow
+
+Use an env-driven `DATABASE_URL` when running migrations locally. The example below uses the current shell user and a temporary local database over the default Postgres socket, so no guessed credentials need to be written into repo files.
+
+```bash
+createdb -U "$USER" sobat_sql_api_local
+DATABASE_URL="postgresql://${USER}@localhost:5432/sobat_sql_api_local?schema=public&host=/tmp" corepack pnpm db:migrate
+```
+
+The first real migration artifact for the current schema lives under `prisma/migrations/` and can be reapplied later against any local PostgreSQL database by setting `DATABASE_URL` in the command environment.
+
 ## Commands
 
 ```bash
+corepack pnpm db:migrate
+corepack pnpm db:migrate:status
 corepack pnpm lint
 corepack pnpm typecheck
 corepack pnpm test

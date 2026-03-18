@@ -12,6 +12,8 @@
   },
   "scripts": {
     "build": "nest build",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:status": "prisma migrate status",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "start": "nest start",
