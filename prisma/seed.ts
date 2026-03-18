@@ -227,6 +227,297 @@ const DATASET_BACKBONE = [
   },
 ] as const;
 
+const LEVEL_CURRICULUM_SLICE = [
+  {
+    levelDraftId: IDS.roadmapLevelDraft,
+    levelRevisionId: IDS.roadmapLevelRevision,
+    lessons: [
+      {
+        draftId: IDS.lessonDraft,
+        revisionId: IDS.lessonRevision,
+        slug: 'select-from-where',
+        title: 'Select, From, Where',
+        learningObjectives:
+          'Read rows from a table and filter them with a simple predicate.',
+        contentMarkdown:
+          'Use `SELECT`, `FROM`, and `WHERE` together to answer a focused business question.',
+        sortOrder: 1,
+      },
+      {
+        draftId: '38383838-3838-3838-3838-383838383838',
+        revisionId: '50505050-5050-5050-5050-505050505050',
+        slug: 'select-columns-with-aliases',
+        title: 'Select Columns and Use Aliases',
+        learningObjectives:
+          'Pick only needed columns and rename outputs for clearer analyst handoffs.',
+        contentMarkdown:
+          'Use explicit column lists and `AS` aliases so stakeholders read query output quickly.',
+        sortOrder: 2,
+      },
+      {
+        draftId: '39393939-3939-3939-3939-393939393939',
+        revisionId: '51515151-5151-5151-5151-515151515151',
+        slug: 'handle-null-and-simple-conditions',
+        title: 'Handle Nulls and Simple Conditions',
+        learningObjectives:
+          'Apply `IS NULL`, `IS NOT NULL`, and simple comparisons in practical filters.',
+        contentMarkdown:
+          'Combine null checks and basic predicates to keep initial KPI reads trustworthy.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: '62626262-6262-6262-6262-626262626262',
+      revisionId: '67676767-6767-6767-6767-676767676767',
+      datasetDraftId: IDS.sandboxDatasetDraft,
+      datasetRevisionId: IDS.sandboxDatasetRevision,
+      slug: 'l1-level-exam-paid-orders-scan',
+      prompt:
+        'Return paid orders with order_id, customer_id, and payment_status sorted by order_id.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        "SELECT order_id, customer_id, payment_status FROM orders WHERE payment_status = 'paid' ORDER BY order_id;",
+      clue: {
+        draftId: '71717171-7171-7171-7171-717171717171',
+        revisionId: '75757575-7575-7575-7575-757575757575',
+        sortOrder: 1,
+        clueText:
+          "Filter rows with `payment_status = 'paid'`, then sort by `order_id`.",
+      },
+    },
+    checkpoint: {
+      draftId: IDS.miniProjectDraft,
+      revisionId: IDS.miniProjectRevision,
+      datasetDraftId: IDS.sandboxDatasetDraft,
+      datasetRevisionId: IDS.sandboxDatasetRevision,
+      slug: 'orders-health-check',
+      title: 'Orders Health Check',
+      brief:
+        'Summarize the current state of the orders table for an operations handoff.',
+      passThreshold: 80,
+    },
+  },
+  {
+    levelDraftId: IDS.roadmapLevelDraftL2,
+    levelRevisionId: IDS.roadmapLevelRevisionL2,
+    lessons: [
+      {
+        draftId: '40404040-4040-4040-4040-404040404040',
+        revisionId: '52525252-5252-5252-5252-525252525252',
+        slug: 'and-or-filter-logic',
+        title: 'AND and OR Filter Logic',
+        learningObjectives:
+          'Combine multiple predicates to mirror real business filter requests.',
+        contentMarkdown:
+          'Group conditions intentionally so mixed `AND` and `OR` logic matches analyst intent.',
+        sortOrder: 1,
+      },
+      {
+        draftId: '41414141-4141-4141-4141-414141414141',
+        revisionId: '53535353-5353-5353-5353-535353535353',
+        slug: 'date-and-range-filters',
+        title: 'Date and Range Filters',
+        learningObjectives:
+          'Use `BETWEEN`, comparison operators, and date windows for recurring reporting cuts.',
+        contentMarkdown:
+          'Build time-bound and threshold-bound filters that are stable for weekly dashboards.',
+        sortOrder: 2,
+      },
+      {
+        draftId: '42424242-4242-4242-4242-424242424242',
+        revisionId: '54545454-5454-5454-5454-545454545454',
+        slug: 'sorting-and-top-n',
+        title: 'Sorting and Top-N Slices',
+        learningObjectives:
+          'Rank result sets with `ORDER BY` and focus output with `LIMIT`.',
+        contentMarkdown:
+          'Control ordering rules and tie-breakers before sharing top-line observations.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: '63636363-6363-6363-6363-636363636363',
+      revisionId: '68686868-6868-6868-6868-686868686868',
+      datasetDraftId: IDS.sandboxDatasetDraftHr,
+      datasetRevisionId: IDS.sandboxDatasetRevisionHr,
+      slug: 'l2-level-exam-active-engineering-roster',
+      prompt:
+        'List active Engineering employees with employee_id, full_name, and hire_date sorted by most recent hire.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        "SELECT employee_id, full_name, hire_date FROM employees WHERE employment_status = 'active' AND department = 'Engineering' ORDER BY hire_date DESC;",
+      clue: {
+        draftId: '72727272-7272-7272-7272-727272727272',
+        revisionId: '76767676-7676-7676-7676-767676767676',
+        sortOrder: 1,
+        clueText:
+          'Use both status and department in `WHERE`, then sort `hire_date` descending.',
+      },
+    },
+    checkpoint: {
+      draftId: '80808080-8080-8080-8080-808080808080',
+      revisionId: '83838383-8383-8383-8383-838383838383',
+      datasetDraftId: IDS.sandboxDatasetDraftHr,
+      datasetRevisionId: IDS.sandboxDatasetRevisionHr,
+      slug: 'hr-attendance-anomaly-checkpoint',
+      title: 'HR Attendance Anomaly Checkpoint',
+      brief:
+        'Create a brief that compares absentee trends by department and tenure band.',
+      passThreshold: 80,
+    },
+  },
+  {
+    levelDraftId: IDS.roadmapLevelDraftL3,
+    levelRevisionId: IDS.roadmapLevelRevisionL3,
+    lessons: [
+      {
+        draftId: '43434343-4343-4343-4343-434343434343',
+        revisionId: '56565656-5656-5656-5656-565656565656',
+        slug: 'aggregate-functions-core',
+        title: 'Aggregate Functions Core',
+        learningObjectives:
+          'Use `COUNT`, `SUM`, and `AVG` to turn transaction rows into KPIs.',
+        contentMarkdown:
+          'Start with clean aggregates that line up directly with metric definitions in reporting briefs.',
+        sortOrder: 1,
+      },
+      {
+        draftId: '45454545-4545-4545-4545-454545454545',
+        revisionId: '57575757-5757-5757-5757-575757575757',
+        slug: 'group-by-segment-metrics',
+        title: 'Group By Segment Metrics',
+        learningObjectives:
+          'Break totals into dimensions such as country, department, or channel.',
+        contentMarkdown:
+          'Use `GROUP BY` to expose segment-level performance instead of only global totals.',
+        sortOrder: 2,
+      },
+      {
+        draftId: '46464646-4646-4646-4646-464646464646',
+        revisionId: '58585858-5858-5858-5858-585858585858',
+        slug: 'having-for-thresholds',
+        title: 'HAVING for Threshold Filters',
+        learningObjectives:
+          'Filter grouped output with `HAVING` to keep only material segments.',
+        contentMarkdown:
+          'Apply post-aggregation thresholds to avoid noisy segments in stakeholder-facing summaries.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: '64646464-6464-6464-6464-646464646464',
+      revisionId: '69696969-6969-6969-6969-696969696969',
+      datasetDraftId: IDS.sandboxDatasetDraftMusicStore,
+      datasetRevisionId: IDS.sandboxDatasetRevisionMusicStore,
+      slug: 'l3-level-exam-country-revenue-summary',
+      prompt:
+        'Summarize invoice count and total revenue by billing_country, then keep countries with at least five invoices.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        'SELECT billing_country, COUNT(*) AS invoice_count, SUM(total) AS revenue FROM invoices GROUP BY billing_country HAVING COUNT(*) >= 5 ORDER BY revenue DESC;',
+      clue: {
+        draftId: '73737373-7373-7373-7373-737373737373',
+        revisionId: '78787878-7878-7878-7878-787878787878',
+        sortOrder: 1,
+        clueText:
+          'Group by `billing_country`, then apply `HAVING COUNT(*) >= 5`.',
+      },
+    },
+    checkpoint: {
+      draftId: '81818181-8181-8181-8181-818181818181',
+      revisionId: '84848484-8484-8484-8484-848484848484',
+      datasetDraftId: IDS.sandboxDatasetDraftMusicStore,
+      datasetRevisionId: IDS.sandboxDatasetRevisionMusicStore,
+      slug: 'music-store-segment-revenue-case',
+      title: 'Music Store Segment Revenue Case Study',
+      brief:
+        'Build a compact country and genre revenue snapshot for a monthly commercial review.',
+      passThreshold: 80,
+    },
+  },
+  {
+    levelDraftId: IDS.roadmapLevelDraftL4,
+    levelRevisionId: IDS.roadmapLevelRevisionL4,
+    lessons: [
+      {
+        draftId: '47474747-4747-4747-4747-474747474747',
+        revisionId: '59595959-5959-5959-5959-595959595959',
+        slug: 'inner-join-patterns',
+        title: 'Inner Join Patterns',
+        learningObjectives:
+          'Combine related tables with explicit join keys and stable aliases.',
+        contentMarkdown:
+          'Use `INNER JOIN` when you need matched records across entities for core metrics.',
+        sortOrder: 1,
+      },
+      {
+        draftId: '48484848-4848-4848-4848-484848484848',
+        revisionId: '60606060-6060-6060-6060-606060606060',
+        slug: 'left-join-coverage-checks',
+        title: 'Left Join Coverage Checks',
+        learningObjectives:
+          'Use `LEFT JOIN` to surface gaps, missing mappings, and null-side records.',
+        contentMarkdown:
+          'Preserve the driving table and inspect null joins to spot coverage issues early.',
+        sortOrder: 2,
+      },
+      {
+        draftId: '49494949-4949-4949-4949-494949494949',
+        revisionId: '61616161-6161-6161-6161-616161616161',
+        slug: 'join-grain-and-duplication-control',
+        title: 'Join Grain and Duplication Control',
+        learningObjectives:
+          'Check table grain before joins so counts and totals stay accurate.',
+        contentMarkdown:
+          'Validate row grain and bridge-table logic to avoid inflated analyst metrics.',
+        sortOrder: 3,
+      },
+    ],
+    levelExam: {
+      draftId: '65656565-6565-6565-6565-656565656565',
+      revisionId: '70707070-7070-7070-7070-707070707070',
+      datasetDraftId: IDS.sandboxDatasetDraftDataJobMarket,
+      datasetRevisionId: IDS.sandboxDatasetRevisionDataJobMarket,
+      slug: 'l4-level-exam-remote-skill-demand-join',
+      prompt:
+        'Join job postings with skill mappings and rank the most requested skills for remote Data Analyst roles.',
+      sortOrder: 1,
+      passThreshold: 70,
+      maxClues: 1,
+      retryLimit: 3,
+      expectedAnswerSql:
+        "SELECT s.skill_name, COUNT(*) AS posting_count FROM job_postings jp JOIN job_posting_skills jps ON jps.job_posting_id = jp.job_posting_id JOIN skills s ON s.skill_id = jps.skill_id WHERE jp.is_remote = true AND jp.role_family = 'Data Analyst' GROUP BY s.skill_name ORDER BY posting_count DESC;",
+      clue: {
+        draftId: '74747474-7474-7474-7474-747474747474',
+        revisionId: '79797979-7979-7979-7979-797979797979',
+        sortOrder: 1,
+        clueText:
+          'Start from `job_postings`, join through the bridge table, then aggregate by skill.',
+      },
+    },
+    checkpoint: {
+      draftId: '82828282-8282-8282-8282-828282828282',
+      revisionId: '85858585-8585-8585-8585-858585858585',
+      datasetDraftId: IDS.sandboxDatasetDraftDataJobMarket,
+      datasetRevisionId: IDS.sandboxDatasetRevisionDataJobMarket,
+      slug: 'job-market-skills-demand-case',
+      title: 'Job Market Skills Demand Case Study',
+      brief:
+        'Prepare a case-study style memo on salary and skill demand differences across remote and onsite analyst roles.',
+      passThreshold: 80,
+    },
+  },
+] as const;
+
 export async function seedMinimalBaseline(
   prismaClient: PrismaClient = prisma,
 ): Promise<void> {
@@ -338,32 +629,32 @@ export async function seedMinimalBaseline(
         },
       }),
     ),
-    prismaClient.draftLesson.upsert({
-      where: { id: IDS.lessonDraft },
-      update: {
-        draftId: IDS.contentDraft,
-        levelDraftId: IDS.roadmapLevelDraft,
-        slug: 'select-from-where',
-        title: 'Select, From, Where',
-        learningObjectives:
-          'Read rows from a table and filter them with a simple predicate.',
-        contentMarkdown:
-          'Use `SELECT`, `FROM`, and `WHERE` together to answer a focused business question.',
-        sortOrder: 1,
-      },
-      create: {
-        id: IDS.lessonDraft,
-        draftId: IDS.contentDraft,
-        levelDraftId: IDS.roadmapLevelDraft,
-        slug: 'select-from-where',
-        title: 'Select, From, Where',
-        learningObjectives:
-          'Read rows from a table and filter them with a simple predicate.',
-        contentMarkdown:
-          'Use `SELECT`, `FROM`, and `WHERE` together to answer a focused business question.',
-        sortOrder: 1,
-      },
-    }),
+    ...LEVEL_CURRICULUM_SLICE.flatMap((level) =>
+      level.lessons.map((lesson) =>
+        prismaClient.draftLesson.upsert({
+          where: { id: lesson.draftId },
+          update: {
+            draftId: IDS.contentDraft,
+            levelDraftId: level.levelDraftId,
+            slug: lesson.slug,
+            title: lesson.title,
+            learningObjectives: lesson.learningObjectives,
+            contentMarkdown: lesson.contentMarkdown,
+            sortOrder: lesson.sortOrder,
+          },
+          create: {
+            id: lesson.draftId,
+            draftId: IDS.contentDraft,
+            levelDraftId: level.levelDraftId,
+            slug: lesson.slug,
+            title: lesson.title,
+            learningObjectives: lesson.learningObjectives,
+            contentMarkdown: lesson.contentMarkdown,
+            sortOrder: lesson.sortOrder,
+          },
+        }),
+      ),
+    ),
     ...DATASET_BACKBONE.map((dataset) =>
       prismaClient.draftSandboxDataset.upsert({
         where: { id: dataset.draftId },
@@ -436,30 +727,82 @@ export async function seedMinimalBaseline(
         penalty: -10,
       },
     }),
-    prismaClient.draftMiniProject.upsert({
-      where: { id: IDS.miniProjectDraft },
-      update: {
-        draftId: IDS.contentDraft,
-        levelDraftId: IDS.roadmapLevelDraft,
-        datasetDraftId: IDS.sandboxDatasetDraft,
-        slug: 'orders-health-check',
-        title: 'Orders Health Check',
-        brief:
-          'Summarize the current state of the orders table for an operations handoff.',
-        passThreshold: 80,
-      },
-      create: {
-        id: IDS.miniProjectDraft,
-        draftId: IDS.contentDraft,
-        levelDraftId: IDS.roadmapLevelDraft,
-        datasetDraftId: IDS.sandboxDatasetDraft,
-        slug: 'orders-health-check',
-        title: 'Orders Health Check',
-        brief:
-          'Summarize the current state of the orders table for an operations handoff.',
-        passThreshold: 80,
-      },
-    }),
+    ...LEVEL_CURRICULUM_SLICE.map((level) =>
+      prismaClient.draftAssessmentItem.upsert({
+        where: { id: level.levelExam.draftId },
+        update: {
+          draftId: IDS.contentDraft,
+          lessonDraftId: null,
+          levelDraftId: level.levelDraftId,
+          datasetDraftId: level.levelExam.datasetDraftId,
+          kind: AssessmentKind.LEVEL_EXAM,
+          slug: level.levelExam.slug,
+          prompt: level.levelExam.prompt,
+          sortOrder: level.levelExam.sortOrder,
+          passThreshold: level.levelExam.passThreshold,
+          maxClues: level.levelExam.maxClues,
+          retryLimit: level.levelExam.retryLimit,
+          expectedAnswerSql: level.levelExam.expectedAnswerSql,
+        },
+        create: {
+          id: level.levelExam.draftId,
+          draftId: IDS.contentDraft,
+          lessonDraftId: null,
+          levelDraftId: level.levelDraftId,
+          datasetDraftId: level.levelExam.datasetDraftId,
+          kind: AssessmentKind.LEVEL_EXAM,
+          slug: level.levelExam.slug,
+          prompt: level.levelExam.prompt,
+          sortOrder: level.levelExam.sortOrder,
+          passThreshold: level.levelExam.passThreshold,
+          maxClues: level.levelExam.maxClues,
+          retryLimit: level.levelExam.retryLimit,
+          expectedAnswerSql: level.levelExam.expectedAnswerSql,
+        },
+      }),
+    ),
+    ...LEVEL_CURRICULUM_SLICE.map((level) =>
+      prismaClient.draftAssessmentClue.upsert({
+        where: { id: level.levelExam.clue.draftId },
+        update: {
+          assessmentItemDraftId: level.levelExam.draftId,
+          sortOrder: level.levelExam.clue.sortOrder,
+          clueText: level.levelExam.clue.clueText,
+          penalty: -10,
+        },
+        create: {
+          id: level.levelExam.clue.draftId,
+          assessmentItemDraftId: level.levelExam.draftId,
+          sortOrder: level.levelExam.clue.sortOrder,
+          clueText: level.levelExam.clue.clueText,
+          penalty: -10,
+        },
+      }),
+    ),
+    ...LEVEL_CURRICULUM_SLICE.map((level) =>
+      prismaClient.draftMiniProject.upsert({
+        where: { id: level.checkpoint.draftId },
+        update: {
+          draftId: IDS.contentDraft,
+          levelDraftId: level.levelDraftId,
+          datasetDraftId: level.checkpoint.datasetDraftId,
+          slug: level.checkpoint.slug,
+          title: level.checkpoint.title,
+          brief: level.checkpoint.brief,
+          passThreshold: level.checkpoint.passThreshold,
+        },
+        create: {
+          id: level.checkpoint.draftId,
+          draftId: IDS.contentDraft,
+          levelDraftId: level.levelDraftId,
+          datasetDraftId: level.checkpoint.datasetDraftId,
+          slug: level.checkpoint.slug,
+          title: level.checkpoint.title,
+          brief: level.checkpoint.brief,
+          passThreshold: level.checkpoint.passThreshold,
+        },
+      }),
+    ),
     prismaClient.draftCapstone.upsert({
       where: { id: IDS.capstoneDraft },
       update: {
@@ -572,34 +915,34 @@ export async function seedMinimalBaseline(
         },
       }),
     ),
-    prismaClient.lessonRevision.upsert({
-      where: { id: IDS.lessonRevision },
-      update: {
-        publishedRevisionId: IDS.publishedRevision,
-        sourceLessonDraftId: IDS.lessonDraft,
-        levelRevisionId: IDS.roadmapLevelRevision,
-        slug: 'select-from-where',
-        title: 'Select, From, Where',
-        learningObjectives:
-          'Read rows from a table and filter them with a simple predicate.',
-        contentMarkdown:
-          'Use `SELECT`, `FROM`, and `WHERE` together to answer a focused business question.',
-        sortOrder: 1,
-      },
-      create: {
-        id: IDS.lessonRevision,
-        publishedRevisionId: IDS.publishedRevision,
-        sourceLessonDraftId: IDS.lessonDraft,
-        levelRevisionId: IDS.roadmapLevelRevision,
-        slug: 'select-from-where',
-        title: 'Select, From, Where',
-        learningObjectives:
-          'Read rows from a table and filter them with a simple predicate.',
-        contentMarkdown:
-          'Use `SELECT`, `FROM`, and `WHERE` together to answer a focused business question.',
-        sortOrder: 1,
-      },
-    }),
+    ...LEVEL_CURRICULUM_SLICE.flatMap((level) =>
+      level.lessons.map((lesson) =>
+        prismaClient.lessonRevision.upsert({
+          where: { id: lesson.revisionId },
+          update: {
+            publishedRevisionId: IDS.publishedRevision,
+            sourceLessonDraftId: lesson.draftId,
+            levelRevisionId: level.levelRevisionId,
+            slug: lesson.slug,
+            title: lesson.title,
+            learningObjectives: lesson.learningObjectives,
+            contentMarkdown: lesson.contentMarkdown,
+            sortOrder: lesson.sortOrder,
+          },
+          create: {
+            id: lesson.revisionId,
+            publishedRevisionId: IDS.publishedRevision,
+            sourceLessonDraftId: lesson.draftId,
+            levelRevisionId: level.levelRevisionId,
+            slug: lesson.slug,
+            title: lesson.title,
+            learningObjectives: lesson.learningObjectives,
+            contentMarkdown: lesson.contentMarkdown,
+            sortOrder: lesson.sortOrder,
+          },
+        }),
+      ),
+    ),
     ...DATASET_BACKBONE.map((dataset) =>
       prismaClient.sandboxDatasetRevision.upsert({
         where: { id: dataset.revisionId },
@@ -682,32 +1025,92 @@ export async function seedMinimalBaseline(
         penalty: -10,
       },
     }),
-    prismaClient.miniProjectRevision.upsert({
-      where: { id: IDS.miniProjectRevision },
-      update: {
-        publishedRevisionId: IDS.publishedRevision,
-        sourceMiniProjectDraftId: IDS.miniProjectDraft,
-        levelRevisionId: IDS.roadmapLevelRevision,
-        datasetRevisionId: IDS.sandboxDatasetRevision,
-        slug: 'orders-health-check',
-        title: 'Orders Health Check',
-        brief:
-          'Summarize the current state of the orders table for an operations handoff.',
-        passThreshold: 80,
-      },
-      create: {
-        id: IDS.miniProjectRevision,
-        publishedRevisionId: IDS.publishedRevision,
-        sourceMiniProjectDraftId: IDS.miniProjectDraft,
-        levelRevisionId: IDS.roadmapLevelRevision,
-        datasetRevisionId: IDS.sandboxDatasetRevision,
-        slug: 'orders-health-check',
-        title: 'Orders Health Check',
-        brief:
-          'Summarize the current state of the orders table for an operations handoff.',
-        passThreshold: 80,
-      },
-    }),
+    ...LEVEL_CURRICULUM_SLICE.map((level) =>
+      prismaClient.assessmentItemRevision.upsert({
+        where: { id: level.levelExam.revisionId },
+        update: {
+          publishedRevisionId: IDS.publishedRevision,
+          sourceAssessmentDraftId: level.levelExam.draftId,
+          lessonRevisionId: null,
+          levelRevisionId: level.levelRevisionId,
+          datasetRevisionId: level.levelExam.datasetRevisionId,
+          kind: AssessmentKind.LEVEL_EXAM,
+          slug: level.levelExam.slug,
+          prompt: level.levelExam.prompt,
+          sortOrder: level.levelExam.sortOrder,
+          passThreshold: level.levelExam.passThreshold,
+          maxClues: level.levelExam.maxClues,
+          cluePenaltyPerUse: -10,
+          retryLimit: level.levelExam.retryLimit,
+          expectedAnswerSql: level.levelExam.expectedAnswerSql,
+        },
+        create: {
+          id: level.levelExam.revisionId,
+          publishedRevisionId: IDS.publishedRevision,
+          sourceAssessmentDraftId: level.levelExam.draftId,
+          lessonRevisionId: null,
+          levelRevisionId: level.levelRevisionId,
+          datasetRevisionId: level.levelExam.datasetRevisionId,
+          kind: AssessmentKind.LEVEL_EXAM,
+          slug: level.levelExam.slug,
+          prompt: level.levelExam.prompt,
+          sortOrder: level.levelExam.sortOrder,
+          passThreshold: level.levelExam.passThreshold,
+          maxClues: level.levelExam.maxClues,
+          cluePenaltyPerUse: -10,
+          retryLimit: level.levelExam.retryLimit,
+          expectedAnswerSql: level.levelExam.expectedAnswerSql,
+        },
+      }),
+    ),
+    ...LEVEL_CURRICULUM_SLICE.map((level) =>
+      prismaClient.assessmentClueRevision.upsert({
+        where: { id: level.levelExam.clue.revisionId },
+        update: {
+          publishedRevisionId: IDS.publishedRevision,
+          sourceAssessmentClueDraftId: level.levelExam.clue.draftId,
+          assessmentItemRevisionId: level.levelExam.revisionId,
+          sortOrder: level.levelExam.clue.sortOrder,
+          clueText: level.levelExam.clue.clueText,
+          penalty: -10,
+        },
+        create: {
+          id: level.levelExam.clue.revisionId,
+          publishedRevisionId: IDS.publishedRevision,
+          sourceAssessmentClueDraftId: level.levelExam.clue.draftId,
+          assessmentItemRevisionId: level.levelExam.revisionId,
+          sortOrder: level.levelExam.clue.sortOrder,
+          clueText: level.levelExam.clue.clueText,
+          penalty: -10,
+        },
+      }),
+    ),
+    ...LEVEL_CURRICULUM_SLICE.map((level) =>
+      prismaClient.miniProjectRevision.upsert({
+        where: { id: level.checkpoint.revisionId },
+        update: {
+          publishedRevisionId: IDS.publishedRevision,
+          sourceMiniProjectDraftId: level.checkpoint.draftId,
+          levelRevisionId: level.levelRevisionId,
+          datasetRevisionId: level.checkpoint.datasetRevisionId,
+          slug: level.checkpoint.slug,
+          title: level.checkpoint.title,
+          brief: level.checkpoint.brief,
+          passThreshold: level.checkpoint.passThreshold,
+        },
+        create: {
+          id: level.checkpoint.revisionId,
+          publishedRevisionId: IDS.publishedRevision,
+          sourceMiniProjectDraftId: level.checkpoint.draftId,
+          levelRevisionId: level.levelRevisionId,
+          datasetRevisionId: level.checkpoint.datasetRevisionId,
+          slug: level.checkpoint.slug,
+          title: level.checkpoint.title,
+          brief: level.checkpoint.brief,
+          passThreshold: level.checkpoint.passThreshold,
+        },
+      }),
+    ),
     prismaClient.capstoneRevision.upsert({
       where: { id: IDS.capstoneRevision },
       update: {
@@ -774,7 +1177,7 @@ async function main(): Promise<void> {
   await seedMinimalBaseline();
 
   console.log(
-    'Seeded deterministic baseline: 1 admin, 1 draft, 1 published revision, 8 roadmap levels, 1 lesson, 1 assessment item, 1 clue, 4 dataset snapshots, 1 mini-project, 1 capstone, and 1 rubric criterion.',
+    'Seeded deterministic baseline: 1 admin, 1 draft, 1 published revision, 8 roadmap levels, 12 lessons, 5 assessment items, 5 clues, 4 dataset snapshots, 4 mini-projects, 1 capstone, and 1 rubric criterion.',
   );
 }
 
