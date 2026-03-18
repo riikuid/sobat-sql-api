@@ -69,6 +69,8 @@ Expected result: process exits non-zero with `Missing required environment varia
 - Pre-commit hook runs `pnpm lint`, `pnpm typecheck`, and `pnpm test`.
 - GitHub Actions runs the backend verification flow on Node 24, including Prisma validation, unit tests, e2e tests, and a production build.
 
-## Phase 0 scope
+## Task 2 contract foundation
 
-This repository is bootstrap-only for now. Do not add learner/admin features, API contracts, or schema models here until later roadmap phases.
+Contract source-of-truth artifacts for the frozen backend rules live under `src/contracts/v1/`.
+
+Scope remains limited to importable DTOs, immutable revision-binding helpers, and contract tests; do not add real learner/admin endpoints or Prisma/domain models here yet.
