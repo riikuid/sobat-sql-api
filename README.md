@@ -1,0 +1,67 @@
+# sobat-sql-api
+
+Backend bootstrap for the Sobat SQL learning platform. This repository is a standalone `NestJS + Prisma` service managed with `pnpm`.
+
+## Requirements
+
+- Node.js `18.20.x`
+- Corepack enabled (`corepack enable`)
+- PostgreSQL available for later Prisma migration work
+
+## Bootstrap
+
+```bash
+corepack enable
+corepack pnpm install
+cp .env.example .env
+corepack pnpm prisma:generate
+```
+
+## Required environment variables
+
+Runtime config is loaded from `process.env` only and validated on startup.
+
+| Key | Required | Description |
+| --- | --- | --- |
+| `NODE_ENV` | no | Runtime mode. Defaults to `development`. |
+| `PORT` | no | HTTP port. Defaults to `3000`. |
+| `DATABASE_URL` | yes | Prisma PostgreSQL connection string. |
+
+## Commands
+
+```bash
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm test:e2e
+corepack pnpm build
+corepack pnpm prisma:validate
+```
+
+## Env failure check
+
+The service fails loudly when a required environment variable is missing.
+
+```bash
+cp .env.example .env
+python3 - <<'PY'
+from pathlib import Path
+path = Path('.env')
+path.write_text('\n'.join(
+    line for line in path.read_text().splitlines()
+    if not line.startswith('DATABASE_URL=')
+) + '\n')
+PY
+corepack pnpm start
+```
+
+Expected result: process exits non-zero with `Missing required environment variable: DATABASE_URL`.
+
+## Git hooks and CI
+
+- Pre-commit hook runs `pnpm lint`, `pnpm typecheck`, and `pnpm test`.
+- GitHub Actions runs the same checks for pull requests.
+
+## Phase 0 scope
+
+This repository is bootstrap-only for now. Do not add learner/admin features, API contracts, or schema models here until later roadmap phases.
