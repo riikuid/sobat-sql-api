@@ -53,7 +53,7 @@ After the migration runs, seed the minimal deterministic baseline dataset with t
 DATABASE_URL="postgresql://${USER}@localhost:5432/sobat_sql_api_local?schema=public&host=/tmp" corepack pnpm db:seed
 ```
 
-The seed is intentionally limited to one bootstrap content draft plus one immutable published revision, with a single roadmap level, lesson, assessment item, clue, sandbox dataset snapshot, mini-project, capstone, and rubric criterion. It also creates a bootstrap-only admin row at `admin@sobat-sql.local` with a deterministic placeholder password hash for local setup only.
+The seed is intentionally scaffold-first: one bootstrap content draft plus one immutable published revision, with eight ordered roadmap levels (`L1` to `L8`) and a four-dataset backbone (e-commerce orders, HR workforce, music store, and data-job-market). Lesson, assessment, mini-project, capstone, and rubric rows stay minimal in this baseline so later tasks can expand curriculum detail without changing deterministic IDs or ordering. It also creates a bootstrap-only admin row at `admin@sobat-sql.local` with a deterministic placeholder password hash for local setup only.
 
 ## Commands
 
