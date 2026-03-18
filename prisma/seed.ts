@@ -13,7 +13,7 @@ const prisma = new PrismaClient();
 
 const PUBLISHED_AT = new Date('2026-03-18T00:00:00.000Z');
 
-const IDS = {
+export const IDS = {
   adminUser: '11111111-1111-1111-1111-111111111111',
   contentDraft: '22222222-2222-2222-2222-222222222222',
   roadmapLevelDraft: '33333333-3333-3333-3333-333333333333',
@@ -65,54 +65,56 @@ const LEGACY_IDS = {
   ],
 } as const;
 
-async function seedMinimalBaseline(): Promise<void> {
-  await prisma.$transaction([
-    prisma.rubricCriterionRevision.deleteMany({
+export async function seedMinimalBaseline(
+  prismaClient: PrismaClient = prisma,
+): Promise<void> {
+  await prismaClient.$transaction([
+    prismaClient.rubricCriterionRevision.deleteMany({
       where: { id: { in: [...LEGACY_IDS.rubricCriterionRevisions] } },
     }),
-    prisma.assessmentClueRevision.deleteMany({
+    prismaClient.assessmentClueRevision.deleteMany({
       where: { id: { in: [...LEGACY_IDS.assessmentClueRevisions] } },
     }),
-    prisma.miniProjectRevision.deleteMany({
+    prismaClient.miniProjectRevision.deleteMany({
       where: { id: LEGACY_IDS.miniProjectRevision },
     }),
-    prisma.capstoneRevision.deleteMany({
+    prismaClient.capstoneRevision.deleteMany({
       where: { id: LEGACY_IDS.capstoneRevision },
     }),
-    prisma.lessonRevision.deleteMany({
+    prismaClient.lessonRevision.deleteMany({
       where: { id: LEGACY_IDS.lessonRevision },
     }),
-    prisma.roadmapLevelRevision.deleteMany({
+    prismaClient.roadmapLevelRevision.deleteMany({
       where: { id: LEGACY_IDS.roadmapLevelRevision },
     }),
-    prisma.sandboxDatasetRevision.deleteMany({
+    prismaClient.sandboxDatasetRevision.deleteMany({
       where: { id: LEGACY_IDS.sandboxDatasetRevision },
     }),
-    prisma.publishedRevision.deleteMany({
+    prismaClient.publishedRevision.deleteMany({
       where: { id: LEGACY_IDS.publishedRevision },
     }),
-    prisma.draftAssessmentClue.deleteMany({
+    prismaClient.draftAssessmentClue.deleteMany({
       where: { id: { in: [...LEGACY_IDS.draftAssessmentClues] } },
     }),
-    prisma.draftRubricCriterion.deleteMany({
+    prismaClient.draftRubricCriterion.deleteMany({
       where: { id: { in: [...LEGACY_IDS.draftRubricCriteria] } },
     }),
-    prisma.draftAssessmentItem.deleteMany({
+    prismaClient.draftAssessmentItem.deleteMany({
       where: { id: LEGACY_IDS.draftAssessmentItem },
     }),
-    prisma.draftMiniProject.deleteMany({
+    prismaClient.draftMiniProject.deleteMany({
       where: { id: LEGACY_IDS.draftMiniProject },
     }),
-    prisma.draftCapstone.deleteMany({
+    prismaClient.draftCapstone.deleteMany({
       where: { id: LEGACY_IDS.draftCapstone },
     }),
-    prisma.draftSandboxDataset.deleteMany({
+    prismaClient.draftSandboxDataset.deleteMany({
       where: { id: LEGACY_IDS.draftSandboxDataset },
     }),
-    prisma.anonymousLearner.deleteMany({
+    prismaClient.anonymousLearner.deleteMany({
       where: { id: LEGACY_IDS.anonymousLearner },
     }),
-    prisma.adminUser.upsert({
+    prismaClient.adminUser.upsert({
       where: { id: IDS.adminUser },
       update: {
         email: 'admin@sobat-sql.local',
@@ -128,7 +130,7 @@ async function seedMinimalBaseline(): Promise<void> {
         isActive: true,
       },
     }),
-    prisma.contentDraft.upsert({
+    prismaClient.contentDraft.upsert({
       where: { id: IDS.contentDraft },
       update: {
         slug: 'baseline-sql-foundations',
@@ -150,7 +152,7 @@ async function seedMinimalBaseline(): Promise<void> {
         updatedByAdminId: IDS.adminUser,
       },
     }),
-    prisma.draftRoadmapLevel.upsert({
+    prismaClient.draftRoadmapLevel.upsert({
       where: { id: IDS.roadmapLevelDraft },
       update: {
         draftId: IDS.contentDraft,
@@ -172,7 +174,7 @@ async function seedMinimalBaseline(): Promise<void> {
         sortOrder: 1,
       },
     }),
-    prisma.draftLesson.upsert({
+    prismaClient.draftLesson.upsert({
       where: { id: IDS.lessonDraft },
       update: {
         draftId: IDS.contentDraft,
@@ -198,7 +200,7 @@ async function seedMinimalBaseline(): Promise<void> {
         sortOrder: 1,
       },
     }),
-    prisma.draftSandboxDataset.upsert({
+    prismaClient.draftSandboxDataset.upsert({
       where: { id: IDS.sandboxDatasetDraft },
       update: {
         draftId: IDS.contentDraft,
@@ -220,7 +222,7 @@ async function seedMinimalBaseline(): Promise<void> {
         isReadonlyBaseline: true,
       },
     }),
-    prisma.draftAssessmentItem.upsert({
+    prismaClient.draftAssessmentItem.upsert({
       where: { id: IDS.assessmentItemDraft },
       update: {
         draftId: IDS.contentDraft,
@@ -254,7 +256,7 @@ async function seedMinimalBaseline(): Promise<void> {
           "SELECT * FROM orders WHERE payment_status = 'paid';",
       },
     }),
-    prisma.draftAssessmentClue.upsert({
+    prismaClient.draftAssessmentClue.upsert({
       where: { id: IDS.assessmentClueDraft },
       update: {
         assessmentItemDraftId: IDS.assessmentItemDraft,
@@ -270,7 +272,7 @@ async function seedMinimalBaseline(): Promise<void> {
         penalty: -10,
       },
     }),
-    prisma.draftMiniProject.upsert({
+    prismaClient.draftMiniProject.upsert({
       where: { id: IDS.miniProjectDraft },
       update: {
         draftId: IDS.contentDraft,
@@ -294,7 +296,7 @@ async function seedMinimalBaseline(): Promise<void> {
         passThreshold: 80,
       },
     }),
-    prisma.draftCapstone.upsert({
+    prismaClient.draftCapstone.upsert({
       where: { id: IDS.capstoneDraft },
       update: {
         draftId: IDS.contentDraft,
@@ -318,7 +320,7 @@ async function seedMinimalBaseline(): Promise<void> {
         completionThreshold: 80,
       },
     }),
-    prisma.draftRubricCriterion.upsert({
+    prismaClient.draftRubricCriterion.upsert({
       where: { id: IDS.rubricCriterionDraft },
       update: {
         miniProjectDraftId: IDS.miniProjectDraft,
@@ -346,7 +348,7 @@ async function seedMinimalBaseline(): Promise<void> {
         sortOrder: 1,
       },
     }),
-    prisma.publishedRevision.upsert({
+    prismaClient.publishedRevision.upsert({
       where: { id: IDS.publishedRevision },
       update: {
         sourceDraftId: IDS.contentDraft,
@@ -380,7 +382,7 @@ async function seedMinimalBaseline(): Promise<void> {
         capstoneCompletionThreshold: 80,
       },
     }),
-    prisma.roadmapLevelRevision.upsert({
+    prismaClient.roadmapLevelRevision.upsert({
       where: { id: IDS.roadmapLevelRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -404,7 +406,7 @@ async function seedMinimalBaseline(): Promise<void> {
         sortOrder: 1,
       },
     }),
-    prisma.lessonRevision.upsert({
+    prismaClient.lessonRevision.upsert({
       where: { id: IDS.lessonRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -432,7 +434,7 @@ async function seedMinimalBaseline(): Promise<void> {
         sortOrder: 1,
       },
     }),
-    prisma.sandboxDatasetRevision.upsert({
+    prismaClient.sandboxDatasetRevision.upsert({
       where: { id: IDS.sandboxDatasetRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -456,7 +458,7 @@ async function seedMinimalBaseline(): Promise<void> {
         isReadonlyBaseline: true,
       },
     }),
-    prisma.assessmentItemRevision.upsert({
+    prismaClient.assessmentItemRevision.upsert({
       where: { id: IDS.assessmentItemRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -494,7 +496,7 @@ async function seedMinimalBaseline(): Promise<void> {
           "SELECT * FROM orders WHERE payment_status = 'paid';",
       },
     }),
-    prisma.assessmentClueRevision.upsert({
+    prismaClient.assessmentClueRevision.upsert({
       where: { id: IDS.assessmentClueRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -514,7 +516,7 @@ async function seedMinimalBaseline(): Promise<void> {
         penalty: -10,
       },
     }),
-    prisma.miniProjectRevision.upsert({
+    prismaClient.miniProjectRevision.upsert({
       where: { id: IDS.miniProjectRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -540,7 +542,7 @@ async function seedMinimalBaseline(): Promise<void> {
         passThreshold: 80,
       },
     }),
-    prisma.capstoneRevision.upsert({
+    prismaClient.capstoneRevision.upsert({
       where: { id: IDS.capstoneRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -566,7 +568,7 @@ async function seedMinimalBaseline(): Promise<void> {
         completionThreshold: 80,
       },
     }),
-    prisma.rubricCriterionRevision.upsert({
+    prismaClient.rubricCriterionRevision.upsert({
       where: { id: IDS.rubricCriterionRevision },
       update: {
         publishedRevisionId: IDS.publishedRevision,
@@ -610,12 +612,14 @@ async function main(): Promise<void> {
   );
 }
 
-main()
-  .catch((error: unknown) => {
-    console.error('Deterministic seed failed.');
-    console.error(error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (require.main === module) {
+  void main()
+    .catch((error: unknown) => {
+      console.error('Deterministic seed failed.');
+      console.error(error);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
