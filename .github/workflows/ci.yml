@@ -15,7 +15,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18.20.8
+          node-version: 24
 
       - name: Enable Corepack
         run: corepack enable
@@ -37,3 +37,9 @@ jobs:
 
       - name: Test
         run: corepack pnpm test
+
+      - name: Test e2e
+        run: corepack pnpm test:e2e
+
+      - name: Build
+        run: corepack pnpm build

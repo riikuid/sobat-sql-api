@@ -1,10 +1,10 @@
 # sobat-sql-api
 
-Backend bootstrap for the Sobat SQL learning platform. This repository is a standalone `NestJS + Prisma` service managed with `pnpm`.
+Backend bootstrap for the Sobat SQL learning platform. This repository is a standalone `NestJS 11 + Prisma` service managed with `pnpm`.
 
 ## Requirements
 
-- Node.js `18.20.x`
+- Node.js `24.x`
 - Corepack enabled (`corepack enable`)
 - PostgreSQL available for later Prisma migration work
 
@@ -60,7 +60,7 @@ Expected result: process exits non-zero with `Missing required environment varia
 ## Git hooks and CI
 
 - Pre-commit hook runs `pnpm lint`, `pnpm typecheck`, and `pnpm test`.
-- GitHub Actions runs the same checks for pull requests.
+- GitHub Actions runs the backend verification flow on Node 24, including Prisma validation, unit tests, e2e tests, and a production build.
 
 ## Phase 0 scope
 

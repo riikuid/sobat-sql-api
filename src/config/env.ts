@@ -1,9 +1,8 @@
 import 'dotenv/config';
 
-const REQUIRED_ENV_KEYS = ['DATABASE_URL'] as const;
 const VALID_NODE_ENVS = ['development', 'test', 'production'] as const;
 
-type RequiredEnvKey = (typeof REQUIRED_ENV_KEYS)[number];
+type RequiredEnvKey = 'DATABASE_URL';
 type NodeEnv = (typeof VALID_NODE_ENVS)[number];
 
 export interface RuntimeEnv {
